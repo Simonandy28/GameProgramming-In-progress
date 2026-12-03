@@ -8,6 +8,7 @@
 - Issues
 
 ## 23.11. -29.11.
+- Planning and Issue distribution
 
 ## 30.11. - 06.12.
 
