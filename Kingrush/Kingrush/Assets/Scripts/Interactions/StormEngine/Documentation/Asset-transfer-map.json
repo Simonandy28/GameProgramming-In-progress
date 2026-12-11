@@ -1,0 +1,258 @@
+[
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Animations/PushLoop.fbx",
+    "target": "Assets/Animators/StormEngine/Clips/PushLoop.fbx"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Animations/PushSequence.fbx",
+    "target": "Assets/Animators/StormEngine/Clips/PushSequence.fbx"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Effects/CyanEnergy.mat",
+    "target": "Assets/ImportedAssets/StormEngine/Effects/CyanEnergy.mat"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Effects/ElectricBall.mat",
+    "target": "Assets/ImportedAssets/StormEngine/Effects/ElectricBall.mat"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Materials/AccessRamp.mat",
+    "target": "Assets/ImportedAssets/StormEngine/Materials/AccessRamp.mat"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Materials/Azure Bright.mat",
+    "target": "Assets/ImportedAssets/StormEngine/Materials/Azure Bright.mat"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Materials/Azure Charged.mat",
+    "target": "Assets/ImportedAssets/StormEngine/Materials/Azure Charged.mat"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Materials/Emerald Bright.mat",
+    "target": "Assets/ImportedAssets/StormEngine/Materials/Emerald Bright.mat"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Materials/Emerald Charged.mat",
+    "target": "Assets/ImportedAssets/StormEngine/Materials/Emerald Charged.mat"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Materials/Nexus Bright.mat",
+    "target": "Assets/ImportedAssets/StormEngine/Materials/Nexus Bright.mat"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Materials/Nexus Charged.mat",
+    "target": "Assets/ImportedAssets/StormEngine/Materials/Nexus Charged.mat"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Models/Movable/Emerald.fbx",
+    "target": "Assets/ImportedAssets/StormEngine/Models/Movable/Emerald.fbx"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Models/Stationary/Azure.fbx",
+    "target": "Assets/ImportedAssets/StormEngine/Models/Stationary/Azure.fbx"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Models/Stationary/AzureBody.asset",
+    "target": "Assets/ImportedAssets/StormEngine/Models/Stationary/AzureBody.asset"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Models/Stationary/Fragment01.asset",
+    "target": "Assets/ImportedAssets/StormEngine/Models/Stationary/Fragment01.asset"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Models/Stationary/Fragment02.asset",
+    "target": "Assets/ImportedAssets/StormEngine/Models/Stationary/Fragment02.asset"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Models/Stationary/Fragment03.asset",
+    "target": "Assets/ImportedAssets/StormEngine/Models/Stationary/Fragment03.asset"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Models/Stationary/Fragment04.asset",
+    "target": "Assets/ImportedAssets/StormEngine/Models/Stationary/Fragment04.asset"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Models/Stationary/Fragment05.asset",
+    "target": "Assets/ImportedAssets/StormEngine/Models/Stationary/Fragment05.asset"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Models/Stationary/Fragment06.asset",
+    "target": "Assets/ImportedAssets/StormEngine/Models/Stationary/Fragment06.asset"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Models/Stationary/Fragment07.asset",
+    "target": "Assets/ImportedAssets/StormEngine/Models/Stationary/Fragment07.asset"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Models/Stationary/Fragment08.asset",
+    "target": "Assets/ImportedAssets/StormEngine/Models/Stationary/Fragment08.asset"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Models/Stationary/Fragment09.asset",
+    "target": "Assets/ImportedAssets/StormEngine/Models/Stationary/Fragment09.asset"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Models/Stationary/Fragment10.asset",
+    "target": "Assets/ImportedAssets/StormEngine/Models/Stationary/Fragment10.asset"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Models/Stationary/Nexus.fbx",
+    "target": "Assets/ImportedAssets/StormEngine/Models/Stationary/Nexus.fbx"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Navigation/AccessRamp_01.asset",
+    "target": "Assets/ImportedAssets/StormEngine/Navigation/AccessRamp_01.asset"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Navigation/AccessRamp_01_Compact.asset",
+    "target": "Assets/ImportedAssets/StormEngine/Navigation/AccessRamp_01_Compact.asset"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Navigation/AccessRamp_02.asset",
+    "target": "Assets/ImportedAssets/StormEngine/Navigation/AccessRamp_02.asset"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Navigation/AccessRamp_02_Compact.asset",
+    "target": "Assets/ImportedAssets/StormEngine/Navigation/AccessRamp_02_Compact.asset"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Navigation/AccessRamp_03.asset",
+    "target": "Assets/ImportedAssets/StormEngine/Navigation/AccessRamp_03.asset"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Navigation/AccessRamp_03_Compact.asset",
+    "target": "Assets/ImportedAssets/StormEngine/Navigation/AccessRamp_03_Compact.asset"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Prefabs/Azure.prefab",
+    "target": "Assets/Prefabs/StormEngine/Azure.prefab"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Prefabs/ElectricBall.prefab",
+    "target": "Assets/Prefabs/StormEngine/ElectricBall.prefab"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Prefabs/Emerald.prefab",
+    "target": "Assets/Prefabs/StormEngine/Emerald.prefab"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Prefabs/Nexus.prefab",
+    "target": "Assets/Prefabs/StormEngine/Nexus.prefab"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Prefabs/StormEngine.prefab",
+    "target": "Assets/Prefabs/StormEngine/StormEngine.prefab"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Scripts/StormCrystal.cs",
+    "target": "Assets/Scripts/Interactions/StormEngine/StormCrystal.cs"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Scripts/StormCrystalShooter.cs",
+    "target": "Assets/Scripts/Interactions/StormEngine/StormCrystalShooter.cs"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Scripts/StormElectricBall.cs",
+    "target": "Assets/Scripts/Interactions/StormEngine/StormElectricBall.cs"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Scripts/StormEngine.cs",
+    "target": "Assets/Scripts/Interactions/StormEngine/StormEngine.cs"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Scripts/StormEngineCore.cs",
+    "target": "Assets/Scripts/Interactions/StormEngine/StormEngineCore.cs"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Textures/Azure/Azure_BaseColor.png",
+    "target": "Assets/ImportedAssets/StormEngine/Textures/Azure/Azure_BaseColor.png"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Textures/Azure/Azure_Normal.png",
+    "target": "Assets/ImportedAssets/StormEngine/Textures/Azure/Azure_Normal.png"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Textures/Emerald/Emerald_BaseColor.png",
+    "target": "Assets/ImportedAssets/StormEngine/Textures/Emerald/Emerald_BaseColor.png"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Textures/Emerald/Emerald_Metallic.png",
+    "target": "Assets/ImportedAssets/StormEngine/Textures/Emerald/Emerald_Metallic.png"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Textures/Emerald/Emerald_MetallicRoughness.png",
+    "target": "Assets/ImportedAssets/StormEngine/Textures/Emerald/Emerald_MetallicRoughness.png"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Textures/Emerald/Emerald_MetallicSmoothness.png",
+    "target": "Assets/ImportedAssets/StormEngine/Textures/Emerald/Emerald_MetallicSmoothness.png"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Textures/Emerald/Emerald_Normal.png",
+    "target": "Assets/ImportedAssets/StormEngine/Textures/Emerald/Emerald_Normal.png"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Textures/Emerald/Emerald_Roughness.png",
+    "target": "Assets/ImportedAssets/StormEngine/Textures/Emerald/Emerald_Roughness.png"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Textures/Nexus/Nexus_BaseColor.png",
+    "target": "Assets/ImportedAssets/StormEngine/Textures/Nexus/Nexus_BaseColor.png"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Textures/Nexus/Nexus_Metallic.png",
+    "target": "Assets/ImportedAssets/StormEngine/Textures/Nexus/Nexus_Metallic.png"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Textures/Nexus/Nexus_MetallicRoughness.png",
+    "target": "Assets/ImportedAssets/StormEngine/Textures/Nexus/Nexus_MetallicRoughness.png"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Textures/Nexus/Nexus_MetallicSmoothness.png",
+    "target": "Assets/ImportedAssets/StormEngine/Textures/Nexus/Nexus_MetallicSmoothness.png"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Textures/Nexus/Nexus_Normal.png",
+    "target": "Assets/ImportedAssets/StormEngine/Textures/Nexus/Nexus_Normal.png"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/Textures/Nexus/Nexus_Roughness.png",
+    "target": "Assets/ImportedAssets/StormEngine/Textures/Nexus/Nexus_Roughness.png"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/UI/DialRing.png",
+    "target": "Assets/ImportedAssets/StormEngine/UI/DialRing.png"
+  },
+  {
+    "source": "Assets/DefenseMechanisms/StormEngine/UI/StormEngineHUD.prefab",
+    "target": "Assets/Prefabs/StormEngine/UI/StormEngineHUD.prefab"
+  },
+  {
+    "source": "Assets/GlowKeeper/Puzzle/Mission/EB Garamond SDF.asset",
+    "target": "Assets/ImportedAssets/StormEngine/Dependencies/GlowKeeper/Puzzle/Mission/EB Garamond SDF.asset"
+  },
+  {
+    "source": "Assets/GlowKeeper/Scripts/CrystalFluxFloatingBlock.cs",
+    "target": "Assets/Scripts/Interactions/StormEngine/CrystalFluxFloatingBlock.cs"
+  },
+  {
+    "source": "Assets/KE Statues - Lite/Materials/URP/Stylized/Concrete/Concrete_Stylized_Statue_1.mat",
+    "target": "Assets/ImportedAssets/StormEngine/Dependencies/KE Statues - Lite/Materials/URP/Stylized/Concrete/Concrete_Stylized_Statue_1.mat"
+  },
+  {
+    "source": "Assets/KE Statues - Lite/Textures/Stylized/Concrete/Statues_02 - Default_AlbedoTransparency.png",
+    "target": "Assets/ImportedAssets/StormEngine/Dependencies/KE Statues - Lite/Textures/Stylized/Concrete/Statues_02 - Default_AlbedoTransparency.png"
+  },
+  {
+    "source": "Assets/KE Statues - Lite/Textures/Stylized/Concrete/Statues_02 - Default_MetallicSmoothness.png",
+    "target": "Assets/ImportedAssets/StormEngine/Dependencies/KE Statues - Lite/Textures/Stylized/Concrete/Statues_02 - Default_MetallicSmoothness.png"
+  },
+  {
+    "source": "Assets/KE Statues - Lite/Textures/Stylized/Concrete/Statues_02 - Default_Normal.png",
+    "target": "Assets/ImportedAssets/StormEngine/Dependencies/KE Statues - Lite/Textures/Stylized/Concrete/Statues_02 - Default_Normal.png"
+  },
+  {
+    "source": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader",
+    "target": "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader"
+  }
+]

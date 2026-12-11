@@ -1,0 +1,110 @@
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+
+public class PlayerFight : MonoBehaviour
+{
+    [SerializeField] float maxHP = 50;
+    [HideInInspector] public float currentHP;
+    [SerializeField] float initialDamages = 1;
+    private float currentDamages;
+    [SerializeField] private Image healthFill;
+    [SerializeField] private TMP_Text healthText;
+    [SerializeField] private GameObject restartPanel;
+    [SerializeField] private Transform puzzle2Checkpoint;
+    [SerializeField] private Transform puzzle3Checkpoint;
+    public bool IsDead { get; private set; }
+    private Animator animator;
+    private Pose startPose;
+    private int latestPuzzle = 1;
+    private float castingLayerWeight;
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        currentHP = maxHP;
+        startPose = new Pose(transform.position, transform.rotation);
+        currentDamages = initialDamages;
+        var swords = GetComponent<PlayerSwordPuzzle>();
+        if (swords) animator = swords.animator;
+        if (restartPanel) restartPanel.SetActive(false);
+        UpdateHealthBar();
+    }
+
+    private void UpdateHealthBar()
+    {
+        if (healthFill) healthFill.fillAmount = maxHP > 0f ? currentHP / maxHP : 0f;
+        if (healthText) healthText.text = $"HP  {currentHP:0.#} / {maxHP:0.#}";
+    }
+
+    public void attackedByEnemy(float damage)
+    {
+        if (IsDead || damage <= 0f) return;
+        currentHP = Mathf.Max(0f, currentHP - damage);
+        UpdateHealthBar();
+        if (currentHP > 0f)
+        {
+            if (animator) animator.SetTrigger("Hit");
+            return;
+        }
+
+        IsDead = true;
+        var movement = GetComponent<ThirdPersonAvatarController>();
+        if (movement) movement.enabled = false;
+        var swords = GetComponent<PlayerSwordPuzzle>();
+        if (swords) swords.enabled = false;
+        if (animator)
+        {
+            animator.ResetTrigger("Hit");
+            int castingLayer = animator.GetLayerIndex("Firefly Casting");
+            castingLayerWeight = animator.GetLayerWeight(castingLayer);
+            animator.SetLayerWeight(castingLayer, 0f);
+            animator.SetBool("IsJumping", false);
+            animator.SetBool("IsSwimming", false);
+            animator.Play("Base Layer.Death", 0, 0f);
+        }
+
+        // Stop camera input so a click can reach the Restart button.
+        if (Camera.main && Camera.main.TryGetComponent(out ThirdPersonCamera followCamera))
+            followCamera.enabled = false;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        if (restartPanel) restartPanel.SetActive(true);
+        Debug.Log("GameOver");
+    }
+
+    public void Restart()
+    {
+        if (!IsDead) return;
+
+        // Keep the scene loaded so finished puzzles and collected items stay in place.
+        Transform checkpoint = latestPuzzle == 3 ? puzzle3Checkpoint : puzzle2Checkpoint;
+        Pose pose = latestPuzzle > 1 && checkpoint ? new Pose(checkpoint.position, checkpoint.rotation) : startPose;
+        var swords = GetComponent<PlayerSwordPuzzle>();
+        if (swords) swords.LoseUnsecuredCursedBlade();
+
+        var movement = GetComponent<ThirdPersonAvatarController>();
+        movement.RespawnAt(pose);
+        currentHP = maxHP;
+        IsDead = false;
+        UpdateHealthBar();
+        if (restartPanel) restartPanel.SetActive(false);
+        if (animator)
+        {
+            int castingLayer = animator.GetLayerIndex("Firefly Casting");
+            animator.ResetTrigger("Attack");
+            animator.Play("Firefly Casting.Ready", castingLayer, 0f);
+            animator.SetLayerWeight(castingLayer, castingLayerWeight);
+            animator.Play("Base Layer.Idle", 0, 0f);
+        }
+
+        movement.enabled = true;
+        if (swords) swords.enabled = true;
+        if (Camera.main && Camera.main.TryGetComponent(out ThirdPersonCamera followCamera))
+            followCamera.ResumeAtCheckpoint(pose.rotation.eulerAngles.y);
+    }
+
+    internal void ReachPuzzleCheckpoint(int puzzle)
+    {
+        if (!IsDead) latestPuzzle = Mathf.Max(latestPuzzle, puzzle);
+    }
+}

@@ -1,0 +1,43 @@
+Unity 6000.6.11f1 transfer validation
+
+PASS compiled, separate controller created, prefab wired, dependency references checked, demonstration scene and collider NavMesh generated.
+
+RUNNING Kingrush integration smoke test
+PASS Kingrush player supports push IK
+PASS 1.5-second, 40-degree timing retained
+PASS Approach route accepted for Crystal_01
+PASS Kingrush controls locked while holding
+PASS A miss retains progress
+PASS Successful push Crystal_01 stage 1
+PASS Kingrush controls locked while holding
+PASS Successful push Crystal_01 stage 2
+PASS Kingrush controls locked while holding
+PASS Successful push Crystal_01 stage 3
+PASS Controls restored after Crystal_01
+PASS Completed crystal lit and firing
+PASS Approach route accepted for Crystal_02
+PASS Kingrush controls locked while holding
+PASS Successful push Crystal_02 stage 1
+PASS Kingrush controls locked while holding
+PASS Successful push Crystal_02 stage 2
+PASS Kingrush controls locked while holding
+PASS Successful push Crystal_02 stage 3
+PASS Controls restored after Crystal_02
+PASS Completed crystal lit and firing
+PASS Approach route accepted for Crystal_03
+PASS Kingrush controls locked while holding
+PASS Successful push Crystal_03 stage 1
+PASS Kingrush controls locked while holding
+PASS Successful push Crystal_03 stage 2
+PASS Kingrush controls locked while holding
+PASS Successful push Crystal_03 stage 3
+PASS Controls restored after Crystal_03
+PASS Completed crystal lit and firing
+PASS Core, beam and all fragments activated
+PASS Fractional damage preserved through integer Health API
+PASS Nearest marked living Kingrush enemy acquired
+PASS Guided ball turns, reaches enemy and applies damage
+PASS ALL KINGRUSH STORM ENGINE GAMEPLAY CHECKS COMPLETE
+
+Shared PlayerCharacter prefab, PlayerAnimator controller, player scripts and pre-existing game scenes are not changed.
+Asset GUIDs are preserved; no duplicate GUIDs were detected.

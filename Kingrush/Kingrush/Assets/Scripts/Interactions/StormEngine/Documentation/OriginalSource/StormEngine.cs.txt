@@ -1,0 +1,262 @@
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+using TMPro;
+
+[DefaultExecutionOrder(-100)]
+public class StormEngine : MonoBehaviour
+{
+    [Header("Existing player")]
+    public ThirdPersonAvatarController movement;
+    public PlayerSwordPuzzle combat;
+    public PlayerFight health;
+    public WarriorFootPlacement feet;
+    public Animator animator;
+    public CharacterController capsule;
+    [Header("Storm Engine")]
+    public StormEngineCore core;
+    [Min(0.1f)] public float interactionDistance = 2f;
+    [Min(1f)] public float pointerSpeed = 140f;
+    [Range(10f, 160f)] public float targetZoneSize = 40f;
+    [Min(0.1f)] public float targetChangeInterval = 1.5f;
+    public float connectTime = 0.83f;
+    public float releaseTime = 1.33f;
+    [Range(0f, 0.5f)] public float crouchAmount = 0.3f;
+    [Header("UI")]
+    public TMP_Text prompt;
+    public GameObject timingPanel;
+    public RectTransform pointer;
+    public Image targetZone;
+    public TMP_Text progressText;
+    public TMP_Text feedback;
+    [HideInInspector] public float pointerAngle;
+    [HideInInspector] public float targetAngle;
+    public StormCrystal CurrentCrystal => current;
+    public bool IsTiming => current && phase == Phase.Timing && !current.IsMoving;
+
+    private enum Phase { Walking, Connecting, Timing, Sliding, Releasing }
+    private Phase phase;
+    private StormCrystal current;
+    private Transform player;
+    private Vector3 offset;
+    private Quaternion facing;
+    private Vector3[] path;
+    private int waypoint, pushLayer;
+    private float elapsed, targetTimer, weight, fallSpeed, oldStep;
+    private bool combatWasOn, feetWereOn, capsuleWasOn, rootWasOn, weaponWasOn;
+    private GameObject weapon;
+
+    void Start() {
+        player = movement.transform;
+        pushLayer = animator.GetLayerIndex("Storm Engine Push");
+        timingPanel.SetActive(false);
+        prompt.gameObject.SetActive(false);
+    }
+    bool CanInteract() => !health.IsDead && movement.enabled && !movement.IsSwimming && !combat.IsAttacking;
+
+    void Update() {
+        if (Time.timeScale == 0f) return;
+        var keys = Keyboard.current;
+        if (current && health.IsDead) { EndInteraction(); return; }
+        if (current && keys != null && keys.escapeKey.wasPressedThisFrame) CancelInteraction();
+        if (!current) { CheckNearby(keys); return; }
+        elapsed += Time.deltaTime;
+        if (phase == Phase.Walking) { Walk(); return; }
+        if (phase == Phase.Connecting || phase == Phase.Releasing) {
+            bool releasing = phase == Phase.Releasing;
+            float progress = Mathf.Clamp01(elapsed / (releasing ? releaseTime : connectTime));
+            weight = releasing ? 1f - progress : progress;
+            player.rotation = Quaternion.RotateTowards(player.rotation, facing, 360f * Time.deltaTime);
+            animator.SetLayerWeight(pushLayer, releasing ? weight : 1f);
+            if (progress >= 1f) { if (releasing) EndInteraction(); else StartTiming(); }
+            return;
+        }
+        player.SetPositionAndRotation(current.transform.position + offset, facing);
+        progressText.text = current.CompletedStages + "/3";
+        if (current.IsMoving) return;
+        if (phase == Phase.Sliding) {
+            if (current.IsComplete) { Release(); return; }
+            StartTiming();
+        }
+        targetTimer += Time.deltaTime;
+        if (targetTimer >= targetChangeInterval) NewTarget();
+        pointerAngle = Mathf.Repeat(pointerAngle + pointerSpeed * Time.deltaTime, 360f);
+        pointer.localRotation = Quaternion.Euler(0, 0, -pointerAngle);
+        if (keys != null && keys.spaceKey.wasPressedThisFrame) TryTimingInput();
+    }
+
+    void CheckNearby(Keyboard keys) {
+        StormCrystal nearby = null;
+        float nearest = interactionDistance;
+        if (CanInteract()) foreach (var crystal in core.crystals) {
+            float distance = Vector3.Distance(player.position, crystal.transform.position);
+            if (crystal.IsComplete || crystal.IsMoving || distance >= nearest) continue;
+            nearest = distance;
+            nearby = crystal;
+        }
+        prompt.gameObject.SetActive(nearby);
+        if (nearby && keys != null && keys.eKey.wasPressedThisFrame) BeginInteraction(nearby);
+    }
+
+    public bool BeginInteraction(StormCrystal crystal) {
+        if (current || !crystal || crystal.IsComplete || crystal.IsMoving || !CanInteract() ||
+            Vector3.Distance(player.position, crystal.transform.position) > interactionDistance) return false;
+        Vector3 direction = crystal.target.position - crystal.StartPosition;
+        direction.y = 0;
+        facing = Quaternion.LookRotation(direction);
+        offset = crystal.pushPosition.position - crystal.StartPosition;
+        // Always stand behind the movement direction, never beside the crystal.
+        Vector3 rear = -direction.normalized * new Vector2(offset.x, offset.z).magnitude;
+        offset = new Vector3(rear.x, offset.y, rear.z);
+        if (!FindPath(crystal.transform.position + offset)) return false;
+        current = crystal;
+        ControlPlayer(false);
+        phase = Phase.Walking;
+        waypoint = 0;
+        elapsed = fallSpeed = weight = 0;
+        capsule.enabled = true;
+        capsule.stepOffset = Mathf.Max(oldStep, NavMesh.GetSettingsByID(0).agentClimb);
+        animator.SetBool("IsWalking", true);
+        prompt.gameObject.SetActive(false);
+        return true;
+    }
+
+    bool FindPath(Vector3 destination) {
+        Vector3 gap = destination - player.position;
+        gap.y = 0;
+        if (gap.magnitude < 0.1f) { path = new[] { destination }; return true; }
+        var route = new NavMeshPath();
+        if (!NavMesh.CalculatePath(player.position, destination, NavMesh.AllAreas, route) ||
+            route.status != NavMeshPathStatus.PathComplete || route.corners.Length == 0) return false;
+        gap = route.corners[route.corners.Length - 1] - destination;
+        gap.y = 0;
+        if (gap.magnitude > 0.3f) return false;
+        path = route.corners;
+        path[path.Length - 1] = destination;
+        return true;
+    }
+
+    void Walk() {
+        if (elapsed > 10f) { CancelInteraction(); return; }
+        Vector3 direction = path[waypoint] - player.position;
+        direction.y = 0;
+        if (direction.magnitude < 0.1f) {
+            if (waypoint == path.Length - 1 && !capsule.isGrounded) {
+                fallSpeed += movement.gravity * Time.deltaTime;
+                capsule.Move(Vector3.up * fallSpeed * Time.deltaTime);
+                return;
+            }
+            if (++waypoint < path.Length) return;
+            capsule.stepOffset = oldStep;
+            capsule.enabled = false;
+            offset.y = player.position.y - current.transform.position.y;
+            player.position = current.transform.position + offset;
+            animator.SetBool("IsWalking", false);
+            animator.SetLayerWeight(pushLayer, 1);
+            animator.Play("Storm Engine Push.Connect", pushLayer, 0);
+            phase = Phase.Connecting;
+            elapsed = 0;
+            return;
+        }
+        float step = Mathf.Min(direction.magnitude, movement.walkSpeed * Time.deltaTime);
+        fallSpeed = capsule.isGrounded ? -2f : fallSpeed + movement.gravity * Time.deltaTime;
+        capsule.Move(direction.normalized * step + Vector3.up * fallSpeed * Time.deltaTime);
+        player.rotation = Quaternion.RotateTowards(player.rotation, Quaternion.LookRotation(direction), 360f * Time.deltaTime);
+    }
+
+    void StartTiming() {
+        phase = Phase.Timing;
+        weight = 1;
+        animator.CrossFadeInFixedTime("Storm Engine Push.Hold", 0.12f, pushLayer, 0.34f);
+        timingPanel.SetActive(true);
+        NewTarget();
+    }
+    void NewTarget() {
+        targetTimer = 0;
+        targetAngle = Mathf.Repeat(targetAngle + Random.Range(100f, 260f), 360f);
+        targetZone.fillAmount = targetZoneSize / 360f;
+        targetZone.rectTransform.localRotation = Quaternion.Euler(0, 0, -(targetAngle - targetZoneSize * 0.5f));
+        progressText.text = current.CompletedStages + "/3";
+        feedback.text = "SPACE in the cyan zone  |  ESC to leave";
+    }
+    public bool TryTimingInput() {
+        if (!IsTiming) return false;
+        if (Mathf.Abs(Mathf.DeltaAngle(pointerAngle, targetAngle)) > targetZoneSize * 0.5f) {
+            feedback.text = "Miss - try again";
+            return false;
+        }
+        current.Advance();
+        phase = Phase.Sliding;
+        feedback.text = "Good! Pushing...";
+        animator.CrossFadeInFixedTime("Storm Engine Push.Push", 0.12f, pushLayer, 0);
+        return true;
+    }
+
+    void ControlPlayer(bool allow) {
+        if (!allow) {
+            combatWasOn = combat.enabled;
+            feetWereOn = feet && feet.enabled;
+            capsuleWasOn = capsule.enabled;
+            rootWasOn = animator.applyRootMotion;
+            oldStep = capsule.stepOffset;
+            weapon = combat.HeldSword ? combat.HeldSword.gameObject : null;
+            weaponWasOn = weapon && weapon.activeSelf;
+        }
+        movement.enabled = allow && !health.IsDead;
+        combat.enabled = allow && combatWasOn && !health.IsDead;
+        if (feet) feet.enabled = allow && feetWereOn;
+        capsule.enabled = allow && capsuleWasOn;
+        capsule.stepOffset = oldStep;
+        animator.applyRootMotion = allow && rootWasOn;
+        if (weapon) weapon.SetActive(allow && weaponWasOn);
+        foreach (string state in new[] { "IsWalking", "IsRunning", "IsJumping", "IsSwimming" }) animator.SetBool(state, false);
+        animator.SetLayerWeight(pushLayer, 0);
+        if (allow && !health.IsDead) animator.CrossFadeInFixedTime("Base Layer.Idle", 0.15f, 0);
+    }
+    void Release() {
+        phase = Phase.Releasing;
+        elapsed = 0;
+        timingPanel.SetActive(false);
+        animator.CrossFadeInFixedTime("Storm Engine Push.Hold", 0.12f, pushLayer, 0.34f);
+        animator.CrossFadeInFixedTime("Base Layer.Idle", 0.15f, 0);
+    }
+    public void CancelInteraction() {
+        if (!current || phase == Phase.Releasing) return;
+        if (phase == Phase.Walking) EndInteraction();
+        else Release();
+    }
+    void EndInteraction() {
+        ControlPlayer(true);
+        timingPanel.SetActive(false);
+        current = null;
+    }
+
+    void OnAnimatorIK(int layer) {
+        if (!current || phase == Phase.Walking || layer != pushLayer) return;
+        float crouch = crouchAmount + Mathf.Min(0.27f, Mathf.Max(0, offset.y));
+        float lean = Mathf.Clamp(new Vector2(offset.x, offset.z).magnitude - 0.8f, 0.2f, 0.35f);
+        animator.bodyPosition += (player.forward * lean - Vector3.up * crouch) * weight;
+        // Keep both feet planted instead of copying the push clip's lifted legs.
+        PlaceLimb(AvatarIKGoal.LeftFoot, player.TransformPoint(-0.15f, 0.1f, -0.1f));
+        PlaceLimb(AvatarIKGoal.RightFoot, player.TransformPoint(0.15f, 0.1f, 0.1f));
+        PlaceLimb(AvatarIKGoal.LeftHand, current.leftHand.position);
+        PlaceLimb(AvatarIKGoal.RightHand, current.rightHand.position);
+    }
+    void PlaceLimb(AvatarIKGoal limb, Vector3 position) {
+        if (limb == AvatarIKGoal.LeftFoot || limb == AvatarIKGoal.RightFoot) {
+            if (Physics.Raycast(position + Vector3.up * 0.5f, Vector3.down, out var ground, 2f, ~0, QueryTriggerInteraction.Ignore))
+                position.y = ground.point.y + 0.08f;
+            animator.SetIKRotationWeight(limb, weight);
+            animator.SetIKRotation(limb, player.rotation);
+        }
+        animator.SetIKPositionWeight(limb, weight);
+        animator.SetIKPosition(limb, position);
+    }
+    void OnDisable() {
+        if (current) EndInteraction();
+        if (prompt) prompt.gameObject.SetActive(false);
+    }
+}
+
+

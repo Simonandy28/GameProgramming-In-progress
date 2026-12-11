@@ -1,0 +1,99 @@
+// One-time editor setup record; the scene is already configured. This is not a runtime script.
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.Rendering;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine.SceneManagement;
+using TMPro;
+using GlowKeeper;
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+internal class CommandScript : IRunCommand
+{
+ const string Root="Assets/DefenseMechanisms/StormEngine";
+ int[] parents;
+ int Find(int i){while(parents[i]!=i){parents[i]=parents[parents[i]];i=parents[i];}return i;}
+ void Join(int a,int b){a=Find(a);b=Find(b);if(a!=b)parents[b]=a;}
+ Transform Child(string name,Transform parent){var go=new GameObject(name);go.transform.SetParent(parent,false);return go.transform;}
+ public void Execute(ExecutionResult result)
+ {
+  var scene=SceneManager.GetActiveScene();if(EditorApplication.isPlaying||scene.path!="Assets/Glowkeeper_Update.unity")throw new Exception("Unexpected scene state.");
+  var root=GameObject.Find("Low Poly Crystal Puzzle - Preview");if(!root)throw new Exception("Assembly already organized or missing.");
+  var central=root.transform.Find("Low Poly Azure Obelisk");var platform=root.transform.Find("Low Poly Triad Crystal Nexus");var movable=root.transform.Cast<Transform>().Where(t=>t.name.StartsWith("Low Poly Emerald")).ToArray();if(movable.Length!=3)throw new Exception("Expected three existing crystals.");
+  var original=root.GetComponentsInChildren<Renderer>().ToDictionary(r=>r, r=>r.localToWorldMatrix);
+  root.name="StormEngine";
+  var stationary=Child("StationaryObjects",root.transform);var movers=Child("MovableObjects",root.transform);var targets=Child("MovementTargets",root.transform);var positions=Child("PlayerPositions",root.transform);var effects=Child("Effects",root.transform);effects.position=central.position;
+  central.SetParent(stationary,true);central.name="CentralPillar";platform.SetParent(stationary,true);platform.name="Platform";
+  var core=central.gameObject.AddComponent<StormEngineCore>();var crystals=new List<StormCrystal>();
+  for(int i=0;i<movable.Length;i++){
+   var t=movable[i];t.SetParent(movers,true);t.name="Crystal_0"+(i+1);var c=t.gameObject.AddComponent<StormCrystal>();crystals.Add(c);
+   Vector3 direction=central.position-t.position;direction.y=0;direction.Normalize();
+   var target=Child("Target_0"+(i+1),targets);target.position=new Vector3(central.position.x,t.position.y,central.position.z)-direction*.75f;c.target=target;
+   var push=Child("PushPosition_0"+(i+1),positions);push.position=t.position-direction*.48f;push.rotation=Quaternion.LookRotation(direction);c.pushPosition=push;
+   Vector3 side=Vector3.Cross(Vector3.up,direction);var left=Child("LeftHand",t);var right=Child("RightHand",t);
+   Vector3 contact=t.position-direction*.085f+Vector3.up*.50f;left.position=contact-side*.055f;right.position=contact+side*.055f;c.leftHand=left;c.rightHand=right;
+  }
+  core.crystals=crystals.ToArray();
+  // The old box included the tall supports. A static mesh collider follows the real deck.
+  var platformBox=platform.GetComponent<BoxCollider>();if(platformBox)UnityEngine.Object.DestroyImmediate(platformBox);
+  var pf=platform.GetComponentInChildren<MeshFilter>();var pc=pf.gameObject.AddComponent<MeshCollider>();pc.sharedMesh=pf.sharedMesh;
+  core.fragments=SplitFragments(central,effects,result);
+  var glow=Child("CoreGlow",effects).gameObject.AddComponent<Light>();glow.transform.position=central.position+Vector3.up*.8f;glow.type=LightType.Point;glow.color=Color.cyan;glow.intensity=3f;glow.range=3f;glow.enabled=false;core.glow=glow;
+  var material=new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit")){name="Storm Cyan Energy"};material.SetFloat("_Surface",1);material.SetFloat("_Blend",0);material.SetInt("_SrcBlend",(int)BlendMode.SrcAlpha);material.SetInt("_DstBlend",(int)BlendMode.OneMinusSrcAlpha);material.SetFloat("_ZWrite",0);material.SetColor("_BaseColor",Color.white);material.renderQueue=3000;material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");AssetDatabase.CreateAsset(material,Root+"/Effects/CyanEnergy.mat");
+  var beam=Child("EnergyBeam",effects).gameObject.AddComponent<LineRenderer>();beam.useWorldSpace=false;beam.sharedMaterial=material;beam.positionCount=2;beam.SetPosition(0,Vector3.zero);beam.SetPosition(1,Vector3.up*6f);beam.widthMultiplier=.13f;beam.startColor=beam.endColor=new Color(.1f,2,3,.6f);beam.transform.position=central.position+Vector3.up*1.25f;beam.enabled=false;core.beam=beam;
+  var wave=Child("Shockwave",effects).gameObject.AddComponent<LineRenderer>();wave.useWorldSpace=false;wave.loop=true;wave.sharedMaterial=material;wave.positionCount=48;wave.widthMultiplier=.08f;wave.transform.position=new Vector3(central.position.x,movable[0].position.y+.05f,central.position.z);wave.enabled=false;core.shockwave=wave;
+  var player=UnityEngine.Object.FindAnyObjectByType<ThirdPersonAvatarController>();var engine=player.animator.gameObject.AddComponent<StormEngine>();engine.movement=player;engine.combat=player.GetComponent<PlayerSwordPuzzle>();engine.health=player.GetComponent<PlayerFight>();engine.animator=player.animator;engine.capsule=player.GetComponent<CharacterController>();engine.feet=player.animator.GetComponent<WarriorFootPlacement>();engine.core=core;player.animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;
+  BuildUI(root.transform,engine);
+  foreach(var pair in original){var a=pair.Value;var b=pair.Key.localToWorldMatrix;for(int j=0;j<16;j++)if(Mathf.Abs(a[j]-b[j])>.002f)throw new Exception("An original model transform changed: "+pair.Key.name);}
+  AssetDatabase.SaveAssets();EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);
+  result.Log("Saved StormEngine: preserved all six original renderer transforms; three independent crystals, targets, push markers, hand contacts, UI, core effects, existing player references.");
+ }
+ CrystalFluxFloatingBlock[] SplitFragments(Transform central,Transform effects,ExecutionResult result)
+ {
+  var filter=central.GetComponentInChildren<MeshFilter>();var source=filter.sharedMesh;var v=source.vertices;var tris=source.triangles;parents=Enumerable.Range(0,v.Length).ToArray();var weld=new Dictionary<Vector3Int,int>();
+  for(int i=0;i<v.Length;i++){var p=v[i]*10000000f;var key=new Vector3Int(Mathf.RoundToInt(p.x),Mathf.RoundToInt(p.y),Mathf.RoundToInt(p.z));if(weld.TryGetValue(key,out int j))Join(i,j);else weld.Add(key,i);}
+  for(int i=0;i<tris.Length;i+=3){Join(tris[i],tris[i+1]);Join(tris[i],tris[i+2]);}
+  var parts=new Dictionary<int,List<int>>();for(int i=0;i<tris.Length;i+=3){int key=Find(tris[i]);if(!parts.TryGetValue(key,out var list)){list=new List<int>();parts.Add(key,list);}list.Add(i);}
+  var sorted=parts.Values.OrderByDescending(p=>p.Count).ToList();var floating=new List<List<int>>();var body=new List<int>(sorted[0]);
+  for(int i=1;i<sorted.Count;i++){
+   Bounds b=new Bounds(filter.transform.TransformPoint(v[tris[sorted[i][0]]]),Vector3.zero);foreach(int t in sorted[i])for(int j=0;j<3;j++)b.Encapsulate(filter.transform.TransformPoint(v[tris[t+j]]));
+   if(b.center.y>central.position.y+.25f&&Mathf.Max(b.size.x,b.size.y,b.size.z)<.35f)floating.Add(sorted[i]);else body.AddRange(sorted[i]);
+  }
+  if(floating.Count==0){result.Log("No separate floating islands in the low-poly central model.");return new CrystalFluxFloatingBlock[0];}
+  var main=MakeMesh(source,body,Matrix4x4.identity,Vector3.zero,"Storm Central Body");AssetDatabase.CreateAsset(main,Root+"/Models/Stationary/AzureBody.asset");filter.sharedMesh=main;
+  var holder=Child("CentralFragments",effects);var matrix=holder.worldToLocalMatrix*filter.transform.localToWorldMatrix;var output=new List<CrystalFluxFloatingBlock>();int count=main.triangles.Length/3;
+  for(int i=0;i<floating.Count;i++){
+   var part=floating[i];Bounds b=new Bounds(matrix.MultiplyPoint3x4(v[tris[part[0]]]),Vector3.zero);foreach(int t in part)for(int j=0;j<3;j++)b.Encapsulate(matrix.MultiplyPoint3x4(v[tris[t+j]]));
+   var mesh=MakeMesh(source,part,matrix,b.center,"Storm Fragment "+(i+1));AssetDatabase.CreateAsset(mesh,Root+"/Models/Stationary/Fragment"+(i+1).ToString("D2")+".asset");var go=Child("Fragment_"+(i+1).ToString("D2"),holder).gameObject;go.transform.localPosition=b.center;go.AddComponent<MeshFilter>().sharedMesh=mesh;go.AddComponent<MeshRenderer>().sharedMaterial=filter.GetComponent<Renderer>().sharedMaterial;
+   var bob=go.AddComponent<CrystalFluxFloatingBlock>();bob.amplitude=.018f;bob.frequency=.25f;bob.phaseDegrees=i*45f%360;bob.enabled=false;output.Add(bob);count+=mesh.triangles.Length/3;
+  }
+  if(count!=tris.Length/3)throw new Exception("Fragment triangle mismatch.");result.Log("Separated "+output.Count+" central fragments without losing triangles. Floating behaviour reused from existing script.");return output.ToArray();
+ }
+ UnityEngine.Mesh MakeMesh(UnityEngine.Mesh source,List<int> part,Matrix4x4 matrix,Vector3 pivot,string name)
+ {
+  var v=source.vertices;var n=source.normals;var t=source.tangents;var uv=source.uv;var uv2=source.uv2;var colors=source.colors32;var tri=source.triangles;var map=new Dictionary<int,int>();var used=new List<int>();var indices=new List<int>();
+  foreach(int face in part)for(int j=0;j<3;j++){int old=tri[face+j];if(!map.TryGetValue(old,out int index)){index=used.Count;map.Add(old,index);used.Add(old);}indices.Add(index);}
+  var mesh=new UnityEngine.Mesh{name=name};mesh.vertices=used.Select(i=>matrix.MultiplyPoint3x4(v[i])-pivot).ToArray();var normalMatrix=matrix.inverse.transpose;if(n.Length==v.Length)mesh.normals=used.Select(i=>normalMatrix.MultiplyVector(n[i]).normalized).ToArray();
+  if(t.Length==v.Length)mesh.tangents=used.Select(i=>{var p=matrix.MultiplyVector(new Vector3(t[i].x,t[i].y,t[i].z)).normalized;return new Vector4(p.x,p.y,p.z,t[i].w);}).ToArray();if(uv.Length==v.Length)mesh.uv=used.Select(i=>uv[i]).ToArray();if(uv2.Length==v.Length)mesh.uv2=used.Select(i=>uv2[i]).ToArray();if(colors.Length==v.Length)mesh.colors32=used.Select(i=>colors[i]).ToArray();mesh.SetTriangles(indices,0);mesh.RecalculateBounds();return mesh;
+ }
+ RectTransform Rect(string name,Transform parent,Vector2 size,Vector2 position,Vector2 anchor){var go=new GameObject(name,typeof(RectTransform));var r=go.GetComponent<RectTransform>();r.SetParent(parent,false);r.anchorMin=r.anchorMax=anchor;r.sizeDelta=size;r.anchoredPosition=position;return r;}
+ UnityEngine.UI.Image Image(string name,Transform parent,Vector2 size,Vector2 position,Color color,Sprite sprite=null){var r=Rect(name,parent,size,position,new Vector2(.5f,.5f));var im=r.gameObject.AddComponent<UnityEngine.UI.Image>();im.color=color;im.sprite=sprite;im.raycastTarget=false;return im;}
+ TMP_Text Text(string name,Transform parent,Vector2 size,Vector2 position,string text,float fontSize,TMP_FontAsset font,Vector2 anchor){var r=Rect(name,parent,size,position,anchor);var t=r.gameObject.AddComponent<TextMeshProUGUI>();t.text=text;t.font=font;t.fontSize=fontSize;t.alignment=TextAlignmentOptions.Center;t.color=Color.white;t.raycastTarget=false;return t;}
+ void BuildUI(Transform root,StormEngine engine)
+ {
+  var font=UnityEngine.Object.FindObjectsByType<TMP_Text>().First(t=>t.font).font;var tex=new Texture2D(256,256,TextureFormat.RGBA32,false);
+  for(int y=0;y<256;y++)for(int x=0;x<256;x++){float r=Vector2.Distance(new Vector2(x+.5f,y+.5f),new Vector2(128,128));tex.SetPixel(x,y,new Color(1,1,1,r>=108&&r<=124?1:0));}tex.Apply();File.WriteAllBytes(Root+"/UI/DialRing.png",tex.EncodeToPNG());UnityEngine.Object.DestroyImmediate(tex);AssetDatabase.ImportAsset(Root+"/UI/DialRing.png");var ti=(TextureImporter)AssetImporter.GetAtPath(Root+"/UI/DialRing.png");ti.textureType=TextureImporterType.Sprite;ti.spriteImportMode=SpriteImportMode.Single;ti.alphaIsTransparency=true;ti.SaveAndReimport();var ring=AssetDatabase.LoadAllAssetsAtPath(Root+"/UI/DialRing.png").OfType<Sprite>().Single();
+  var ui=Child("UI",root);var canvasGO=new GameObject("Storm Engine HUD",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));canvasGO.transform.SetParent(ui,false);var canvas=canvasGO.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=200;var scaler=canvasGO.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1920,1080);scaler.matchWidthOrHeight=.5f;
+  engine.prompt=Text("Interaction Prompt",canvasGO.transform,new Vector2(420,50),new Vector2(0,110),"Press E to interact",25,font,new Vector2(.5f,0));engine.prompt.gameObject.SetActive(false);
+  var panel=Rect("Timing Minigame",canvasGO.transform,new Vector2(370,420),new Vector2(0,100),new Vector2(.5f,0));panel.anchorMin=panel.anchorMax=new Vector2(1,.5f);panel.pivot=new Vector2(1,.5f);panel.anchoredPosition=new Vector2(-35,0);var bg=panel.gameObject.AddComponent<UnityEngine.UI.Image>();bg.color=new Color(.015f,.04f,.055f,.96f);bg.raycastTarget=false;engine.timingPanel=panel.gameObject;
+  Text("Title",panel,new Vector2(350,40),new Vector2(0,172),"STORM ENGINE",25,font,new Vector2(.5f,.5f));
+  var dial=Rect("Dial",panel,new Vector2(220,220),new Vector2(0,25),new Vector2(.5f,.5f));Image("Dial Background",dial,new Vector2(220,220),Vector2.zero,new Color(.18f,.28f,.33f,1),ring);
+  engine.targetZone=Image("Target Zone",dial,new Vector2(220,220),Vector2.zero,new Color(.1f,.95f,1f,1),ring);engine.targetZone.type=UnityEngine.UI.Image.Type.Filled;engine.targetZone.fillMethod=UnityEngine.UI.Image.FillMethod.Radial360;engine.targetZone.fillOrigin=2;engine.targetZone.fillClockwise=true;
+  var pointer=Image("Pointer",dial,new Vector2(5,93),Vector2.zero,new Color(1,.85f,.4f,1)).rectTransform;pointer.pivot=new Vector2(.5f,0);engine.pointer=pointer;
+  engine.progressText=Text("Progress",panel,new Vector2(330,45),new Vector2(0,-110),"0/3",28,font,new Vector2(.5f,.5f));engine.feedback=Text("Instructions",panel,new Vector2(340,70),new Vector2(0,-163),"SPACE in the cyan zone | ESC to leave",18,font,new Vector2(.5f,.5f));panel.gameObject.SetActive(false);
+  PrefabUtility.SaveAsPrefabAssetAndConnect(canvasGO,Root+"/UI/StormEngineHUD.prefab",InteractionMode.AutomatedAction);
+ }
+}
