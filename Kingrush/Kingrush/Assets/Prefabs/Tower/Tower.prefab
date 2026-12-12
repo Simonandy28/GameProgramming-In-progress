@@ -115,7 +115,7 @@ Transform:
   m_GameObject: {fileID: 919132149155446097}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 3.913906, y: 0.62708455, z: -11.391809}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -333,7 +333,7 @@ Transform:
   m_GameObject: {fileID: 4343477581264111017}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 3.913906, y: 0.62708455, z: -11.391809}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -548,7 +548,6 @@ GameObject:
   - component: {fileID: 8587418760336933669}
   - component: {fileID: 941378927659925618}
   - component: {fileID: 7779906835345799010}
-  - component: {fileID: -3506262445213384938}
   m_Layer: 0
   m_Name: Tower
   m_TagString: Untagged
@@ -565,7 +564,7 @@ Transform:
   m_GameObject: {fileID: 7122311377511259581}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 25.439924, y: -0.00000011231987, z: 5.957814}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -657,21 +656,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Health
   maxHealth: 400
   destroyOnDeath: 0
---- !u!114 &-3506262445213384938
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7122311377511259581}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cd39348ed25fbde429ee0be608696bb6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MapTrackable
-  normalSprite: {fileID: 21300000, guid: 2f6618ca4af94df49884ca327b3c36f6, type: 3}
-  activeSprite: {fileID: 0}
-  building: {fileID: 0}
 --- !u!1 &7627117154400531702
 GameObject:
   m_ObjectHideFlags: 0
