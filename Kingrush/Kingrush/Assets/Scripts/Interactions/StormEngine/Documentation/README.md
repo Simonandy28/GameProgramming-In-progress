@@ -45,8 +45,10 @@ The approach temporarily allows 0.75 units of stepping and restores the original
 
 The original Kingdom source (including the old player/enemy integration and editor setup helpers) and PDFs are non-compiling reference snapshots. The original controller is also preserved as text; these files do not replace the shared player. Their line numbers/player class names refer to the original files in Documentation/OriginalSource, not necessarily the adapted playable files.
 
+The feet use a planted pose while holding a crystal. During a successful push, that foot correction blends out so the original push clip can animate the legs; it blends back in when the crystal stops. Hand alignment and the crystal path are retained.
+
 ## Build and verification
 
 Matching TextMeshPro essential resources are included under ImportedAssets/StormEngine/Dependencies so the HUD does not request an extra import. AI Navigation 2.0.12 is the only package added. No existing package was upgraded. Copied assets retain their Unity GUIDs/meta files.
 
-`Tools > Storm Engine > Build and verify transferred assets` rebuilds the separately supplied controller, wires the mechanism installer and generates/rebakes **only the separate demonstration scene**. It does not replace the shared player prefab or main scenes. The smoke-test entry point is `StormEngineTransferSmokeTest.Run` for batch Editor validation; it tests the shared player binding, nine stages, misses, control restoration, activation, marked target acquisition, guided damage and fractional health conversion.
+`Tools > Storm Engine > Build and verify transferred assets` rebuilds the separately supplied controller, wires the mechanism installer and generates/rebakes **only the separate demonstration scene**. It does not replace the shared player prefab or main scenes. The smoke-test entry point is `StormEngineTransferSmokeTest.Run` for batch Editor validation; it tests the shared player binding, nine stages, misses, control restoration, activation, marked target acquisition, guided damage, fractional health conversion and actual foot movement relative to the player during every push. Close-up inspection frames are written outside Assets during the check.

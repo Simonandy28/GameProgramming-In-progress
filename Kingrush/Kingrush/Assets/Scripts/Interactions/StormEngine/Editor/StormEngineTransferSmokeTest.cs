@@ -16,6 +16,10 @@ public static class StormEngineTransferSmokeTest
     static StormEngine e; static int index,phase; static float mark; static double deadline; static StringBuilder log;
     static StormEngineTarget target; static StormElectricBall ball; static int beforeDamage;
     static InteractionController shared; static GameObject prompt; static bool cancelledOnce;
+    static Vector3 leftStart, rightStart;
+    static float pushStarted, footMotion;
+    static bool sampledFeet;
+    static int capturedFrames;
     static StormEngineTransferSmokeTest() { EditorApplication.playModeStateChanged += state => { if(state == PlayModeStateChange.EnteredPlayMode && SessionState.GetBool("StormTransferSmoke",false)) Begin(); }; }
     public static void Run() {
         EditorSceneManager.OpenScene("Assets/Scenes/StormEngine/StormEngineDemo.unity");
@@ -27,6 +31,26 @@ public static class StormEngineTransferSmokeTest
     static void Note(string s){log.AppendLine(s);File.WriteAllText("StormEngine-transfer-playcheck.txt",log.ToString());}
     static void Check(bool ok,string s){if(!ok)throw new Exception(s);Note("PASS "+s);}
     static void Finish(bool ok,string detail){SessionState.SetBool("StormTransferSmoke",false);EditorApplication.update-=Tick;Note((ok?"PASS ":"FAIL ")+detail);EditorApplication.Exit(ok?0:1);}
+    static Vector3 FootPosition(HumanBodyBones bone) => e.movement.transform.InverseTransformPoint(e.animator.GetBoneTransform(bone).position);
+    static void BeginFootCheck() { pushStarted=Time.time;footMotion=0;sampledFeet=false;capturedFrames=0; }
+    static void SampleFeet(StormCrystal crystal) {
+        float elapsed=Time.time-pushStarted;
+        if(!crystal.IsMoving || elapsed<.15f || elapsed>crystal.slideTime-.05f)return;
+        var left=FootPosition(HumanBodyBones.LeftFoot);var right=FootPosition(HumanBodyBones.RightFoot);
+        if(!sampledFeet){leftStart=left;rightStart=right;sampledFeet=true;}
+        footMotion=Mathf.Max(footMotion,Vector3.Distance(left,leftStart)+Vector3.Distance(right,rightStart));
+        if(index==0 && crystal.CompletedStages==1 && capturedFrames<3 && elapsed>=.2f+capturedFrames*.2f)CapturePushFrame(capturedFrames++);
+    }
+    static void CapturePushFrame(int frame) {
+        var go=new GameObject("Push animation inspection camera");var camera=go.AddComponent<Camera>();
+        var player=e.movement.transform;camera.fieldOfView=45;
+        camera.transform.position=player.position+player.right*3-player.forward*2+Vector3.up*1.5f;
+        camera.transform.LookAt(player.position+Vector3.up*.9f);
+        var image=new Texture2D(960,720,TextureFormat.RGB24,false);var target=new RenderTexture(960,720,24);
+        var old=RenderTexture.active;
+        try {camera.targetTexture=target;camera.Render();RenderTexture.active=target;image.ReadPixels(new Rect(0,0,960,720),0,0);image.Apply();File.WriteAllBytes("StormEngine-push-frame-"+frame+".png",image.EncodeToPNG());}
+        finally {RenderTexture.active=old;camera.targetTexture=null;UnityEngine.Object.Destroy(target);UnityEngine.Object.Destroy(image);UnityEngine.Object.Destroy(go);}
+    }
     static void PressE() {
         var keyboard = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
         InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
@@ -81,9 +105,9 @@ public static class StormEngineTransferSmokeTest
         if(!e){e=UnityEngine.Object.FindAnyObjectByType<StormEngine>();if(!e){ if(EditorApplication.timeSinceStartup>deadline-170) throw new Exception("Installer did not bind the existing player"); return;}foreach(var enemy in UnityEngine.Object.FindObjectsByType<StormEngineDemoEnemy>())UnityEngine.Object.Destroy(enemy.gameObject);mark=Time.time;return;}
         var c=e.core.crystals[Mathf.Min(index,2)];
         if(phase==0){if(Time.time-mark<.3f)return;Check(e.animator.isHuman,"Kingrush player supports push IK");Check(e.targetChangeInterval==1.5f&&e.targetZoneSize==40f,"1.5-second, 40-degree timing retained");CheckSharedTowerInteraction();PlaceAndBegin();return;}
-        if(phase==1){if(!e.CurrentCrystal)throw new Exception("Rear walk cancelled before holding "+c.name);if(!e.IsTiming)return;Check(!e.movement.enabled&&!e.capsule.enabled&&!shared.enabled&&!prompt.activeSelf,"Player and shared E input paused; prompt hidden while holding");if(!cancelledOnce){cancelledOnce=true;e.CancelInteraction();phase=6;return;}if(index==0&&c.CompletedStages==0){e.pointerAngle=e.targetAngle+180;Check(!e.TryTimingInput()&&c.CompletedStages==0,"A miss retains progress");}e.pointerAngle=e.targetAngle;Check(e.TryTimingInput(),"Successful push "+c.name+" stage "+c.CompletedStages);phase=2;return;}
+        if(phase==1){if(!e.CurrentCrystal)throw new Exception("Rear walk cancelled before holding "+c.name);if(!e.IsTiming)return;Check(!e.movement.enabled&&!e.capsule.enabled&&!shared.enabled&&!prompt.activeSelf,"Player and shared E input paused; prompt hidden while holding");if(!cancelledOnce){cancelledOnce=true;e.CancelInteraction();phase=6;return;}if(index==0&&c.CompletedStages==0){e.pointerAngle=e.targetAngle+180;Check(!e.TryTimingInput()&&c.CompletedStages==0,"A miss retains progress");}e.pointerAngle=e.targetAngle;Check(e.TryTimingInput(),"Successful push "+c.name+" stage "+c.CompletedStages);BeginFootCheck();phase=2;return;}
         if(phase==6){if(e.CurrentCrystal)return;Check(e.movement.enabled&&e.capsule.enabled&&shared.enabled,"Cancel restores movement and shared interaction");PlaceAndBegin();return;}
-        if(phase==2){if(c.IsMoving)return;if(!c.IsComplete){phase=1;return;}if(e.CurrentCrystal)return;Check(e.movement.enabled&&e.capsule.enabled&&shared.enabled,"Controls and shared interaction restored after "+c.name);Check(c.GetComponent<StormCrystalShooter>().IsLit,"Completed crystal lit and firing");index++;if(index<3){PlaceAndBegin();return;}Check(e.core.IsActive&&e.core.beam.enabled&&e.core.fragments.All(f=>f.enabled),"Core, beam and all fragments activated");mark=Time.time;phase=3;return;}
+        if(phase==2){SampleFeet(c);if(c.IsMoving || (c.IsComplete && e.CurrentCrystal))return;Check(sampledFeet&&footMotion>.03f,"Feet move relative to the player during push ("+footMotion.ToString("F3")+" m)");if(!c.IsComplete){phase=1;return;}if(e.CurrentCrystal)return;Check(e.movement.enabled&&e.capsule.enabled&&shared.enabled,"Controls and shared interaction restored after "+c.name);Check(c.GetComponent<StormCrystalShooter>().IsLit,"Completed crystal lit and firing");index++;if(index<3){PlaceAndBegin();return;}Check(e.core.IsActive&&e.core.beam.enabled&&e.core.fragments.All(f=>f.enabled),"Core, beam and all fragments activated");mark=Time.time;phase=3;return;}
         if(phase==3){if(Time.time-mark<.4f)return;var go=GameObject.CreatePrimitive(PrimitiveType.Cube);go.name="Isolated guided-ball target";go.transform.position=new Vector3(1000,10,1000);var hp=go.AddComponent<Health>();hp.maxHealth=20;hp.destroyOnDeath=false;target=go.AddComponent<StormEngineTarget>();mark=Time.time;phase=4;return;}
         if(phase==4){if(Time.time-mark<.2f)return;beforeDamage=target.health.currentHealth;target.Damaged(1.5f);target.Damaged(1.5f);Check(target.health.currentHealth==beforeDamage-3,"Fractional damage preserved through integer Health API");beforeDamage=target.health.currentHealth;var shooter=e.core.crystals[0].GetComponent<StormCrystalShooter>();var old=target.transform.position;target.transform.position=shooter.transform.position+Vector3.up*2;Check(shooter.FindTarget()==target,"Nearest marked living Kingrush enemy acquired");target.transform.position=old;ball=UnityEngine.Object.Instantiate(shooter.ballPrefab,new Vector3(999,10,990),Quaternion.identity);ball.launcher=shooter;ball.target=target;ball.source=e.core.transform.root;mark=Time.time;phase=5;return;}
         if(phase==5){if(Time.time-mark<.1f)return;if(ball&&target.health.currentHealth==beforeDamage)return;Check(target.health.currentHealth<beforeDamage,"Guided ball turns, reaches enemy and applies damage");Finish(true,"ALL KINGRUSH STORM ENGINE GAMEPLAY CHECKS COMPLETE");}

@@ -1,4 +1,6 @@
-Shared interaction integration verified on 2026-12-14 with Unity 6000.6.11f1.
+Storm Engine push animation verified on 2026-12-14 with Unity 6000.6.11f1.
+Foot planting blends out during sliding so the original push clip moves the legs, then blends back while holding.
+Close-up push frames inspected. All nine pushes have measured foot movement relative to the player.
 
 RUNNING Kingrush integration smoke test
 PASS Kingrush player supports push IK
@@ -17,30 +19,39 @@ PASS Approach route accepted for Crystal_01
 PASS Player and shared E input paused; prompt hidden while holding
 PASS A miss retains progress
 PASS Successful push Crystal_01 stage 1
+PASS Feet move relative to the player during push (0.455 m)
 PASS Player and shared E input paused; prompt hidden while holding
 PASS Successful push Crystal_01 stage 2
+PASS Feet move relative to the player during push (0.460 m)
 PASS Player and shared E input paused; prompt hidden while holding
 PASS Successful push Crystal_01 stage 3
+PASS Feet move relative to the player during push (0.461 m)
 PASS Controls and shared interaction restored after Crystal_01
 PASS Completed crystal lit and firing
 PASS Crystal displays generic interaction prompt
 PASS Approach route accepted for Crystal_02
 PASS Player and shared E input paused; prompt hidden while holding
 PASS Successful push Crystal_02 stage 1
+PASS Feet move relative to the player during push (0.464 m)
 PASS Player and shared E input paused; prompt hidden while holding
 PASS Successful push Crystal_02 stage 2
+PASS Feet move relative to the player during push (0.460 m)
 PASS Player and shared E input paused; prompt hidden while holding
 PASS Successful push Crystal_02 stage 3
+PASS Feet move relative to the player during push (0.461 m)
 PASS Controls and shared interaction restored after Crystal_02
 PASS Completed crystal lit and firing
 PASS Crystal displays generic interaction prompt
 PASS Approach route accepted for Crystal_03
 PASS Player and shared E input paused; prompt hidden while holding
 PASS Successful push Crystal_03 stage 1
+PASS Feet move relative to the player during push (0.460 m)
 PASS Player and shared E input paused; prompt hidden while holding
 PASS Successful push Crystal_03 stage 2
+PASS Feet move relative to the player during push (0.464 m)
 PASS Player and shared E input paused; prompt hidden while holding
 PASS Successful push Crystal_03 stage 3
+PASS Feet move relative to the player during push (0.461 m)
 PASS Controls and shared interaction restored after Crystal_03
 PASS Completed crystal lit and firing
 PASS Core, beam and all fragments activated
@@ -49,5 +60,4 @@ PASS Nearest marked living Kingrush enemy acquired
 PASS Guided ball turns, reaches enemy and applies damage
 PASS ALL KINGRUSH STORM ENGINE GAMEPLAY CHECKS COMPLETE
 
-Existing InteractionController, IInteractable, tower/player scripts, player/Canvas prefabs and pre-existing main scenes remain unchanged.
-Original Kingdom source project remains unchanged.
+Shared interaction/player/tower scripts, animator assets, prefab assets, crystal paths and scenes remain unchanged by this animation fix.

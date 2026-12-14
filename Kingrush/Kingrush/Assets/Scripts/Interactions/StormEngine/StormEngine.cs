@@ -44,7 +44,7 @@ public class StormEngine : MonoBehaviour
     private Quaternion facing;
     private Vector3[] path;
     private int waypoint, pushLayer;
-    private float elapsed, targetTimer, weight, fallSpeed, oldStep;
+    private float elapsed, targetTimer, weight, feetWeight, fallSpeed, oldStep;
     private bool combatWasOn, lookWasOn, capsuleWasOn, rootWasOn, interactorWasOn;
 
     void Start() {
@@ -106,7 +106,7 @@ public class StormEngine : MonoBehaviour
         ControlPlayer(false);
         phase = Phase.Walking;
         waypoint = 0;
-        elapsed = fallSpeed = weight = 0;
+        elapsed = fallSpeed = weight = feetWeight = 0;
         capsule.enabled = true;
         capsule.stepOffset = Mathf.Max(oldStep, approachStepHeight);
         animator.SetFloat("Speed", 1f);
@@ -242,23 +242,26 @@ public class StormEngine : MonoBehaviour
 
     void OnAnimatorIK(int layer) {
         if (!current || phase == Phase.Walking || layer != pushLayer) return;
+        feetWeight = Mathf.MoveTowards(feetWeight, phase == Phase.Sliding ? 0f : weight, Time.deltaTime * 8f);
         float crouch = crouchAmount + Mathf.Min(0.27f, Mathf.Max(0, offset.y));
         float lean = Mathf.Clamp(new Vector2(offset.x, offset.z).magnitude - 0.8f, 0.2f, 0.35f);
         animator.bodyPosition += (player.forward * lean - Vector3.up * crouch) * weight;
-        // Keep both feet planted instead of copying the push clip's lifted legs.
+        // Plant the feet while holding; let the push animation move them while sliding.
         PlaceLimb(AvatarIKGoal.LeftFoot, player.TransformPoint(-0.15f, 0.1f, -0.1f));
         PlaceLimb(AvatarIKGoal.RightFoot, player.TransformPoint(0.15f, 0.1f, 0.1f));
         PlaceLimb(AvatarIKGoal.LeftHand, current.leftHand.position);
         PlaceLimb(AvatarIKGoal.RightHand, current.rightHand.position);
     }
     void PlaceLimb(AvatarIKGoal limb, Vector3 position) {
-        if (limb == AvatarIKGoal.LeftFoot || limb == AvatarIKGoal.RightFoot) {
+        bool foot = limb == AvatarIKGoal.LeftFoot || limb == AvatarIKGoal.RightFoot;
+        float limbWeight = foot ? feetWeight : weight;
+        if (foot) {
             if (Physics.Raycast(position + Vector3.up * 0.5f, Vector3.down, out var ground, 2f, ~0, QueryTriggerInteraction.Ignore))
                 position.y = ground.point.y + 0.08f;
-            animator.SetIKRotationWeight(limb, weight);
+            animator.SetIKRotationWeight(limb, limbWeight);
             animator.SetIKRotation(limb, player.rotation);
         }
-        animator.SetIKPositionWeight(limb, weight);
+        animator.SetIKPositionWeight(limb, limbWeight);
         animator.SetIKPosition(limb, position);
     }
     void OnDisable() {
