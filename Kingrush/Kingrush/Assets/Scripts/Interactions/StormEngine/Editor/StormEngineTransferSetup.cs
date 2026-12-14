@@ -98,6 +98,12 @@ public static class StormEngineTransferSetup
         var data=surface.navMeshData;if(!AssetDatabase.Contains(data))AssetDatabase.CreateAsset(data,"Assets/ImportedAssets/StormEngine/Navigation/Demo/StormEngineDemoNavMesh.asset");
         var player=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Player/PlayerCharacter.prefab"));
         var move=player.GetComponent<PlayerMovement>();if(!move)throw new Exception("Kingrush player has no PlayerMovement");
+        // The shared prefab leaves this mask empty; configure only this demo instance.
+        int groundLayer = LayerMask.NameToLayer("Ground");
+        if (groundLayer < 0) throw new Exception("The demo needs the existing Ground layer");
+        move.groundMask = 1 << groundLayer;
+        foreach (var collider in geometry.GetComponentsInChildren<Collider>())
+            if (!collider.GetComponentInParent<StormCrystal>()) collider.gameObject.layer = groundLayer;
         // Configure scene instances only: the shared player and health Canvas prefabs stay untouched.
         var canvas = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Player/Canvas.prefab"));
         var originalPrompt = canvas.transform.Find("InteractionUI");

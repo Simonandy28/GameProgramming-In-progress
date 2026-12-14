@@ -20,6 +20,7 @@ public static class StormEngineTransferSmokeTest
     static float pushStarted, footMotion;
     static bool sampledFeet;
     static int capturedFrames;
+    static Vector3 walkStart;
     static StormEngineTransferSmokeTest() { EditorApplication.playModeStateChanged += state => { if(state == PlayModeStateChange.EnteredPlayMode && SessionState.GetBool("StormTransferSmoke",false)) Begin(); }; }
     public static void Run() {
         EditorSceneManager.OpenScene("Assets/Scenes/StormEngine/StormEngineDemo.unity");
@@ -58,6 +59,16 @@ public static class StormEngineTransferSmokeTest
         shared.Update();
         InputSystem.QueueStateEvent(keyboard, new KeyboardState());
         InputSystem.Update();
+    }
+    static void QueueKey(Key key) => InputSystem.QueueStateEvent(Keyboard.current ?? InputSystem.AddDevice<Keyboard>(), new KeyboardState(key));
+    static void ReleaseKeys() => InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState());
+    static void BeginNormalMovementCheck() {
+        Check(e.movement.groundMask.value != 0 && e.animator.GetBool("IsGrounded"), "Demo player detects the platform as ground");
+        var ground=GameObject.Find("Demo Ground");
+        e.capsule.enabled=false;
+        e.movement.transform.SetPositionAndRotation(ground.transform.position+Vector3.right*12+Vector3.up*.1f,Quaternion.identity);
+        e.capsule.enabled=true;
+        mark=Time.time;phase=7;
     }
     static void CheckSharedTowerInteraction() {
         shared = e.interactor;
@@ -104,7 +115,11 @@ public static class StormEngineTransferSmokeTest
         EditorApplication.QueuePlayerLoopUpdate();if(EditorApplication.timeSinceStartup>deadline)throw new Exception("Timed out in phase "+phase);
         if(!e){e=UnityEngine.Object.FindAnyObjectByType<StormEngine>();if(!e){ if(EditorApplication.timeSinceStartup>deadline-170) throw new Exception("Installer did not bind the existing player"); return;}foreach(var enemy in UnityEngine.Object.FindObjectsByType<StormEngineDemoEnemy>())UnityEngine.Object.Destroy(enemy.gameObject);mark=Time.time;return;}
         var c=e.core.crystals[Mathf.Min(index,2)];
-        if(phase==0){if(Time.time-mark<.3f)return;Check(e.animator.isHuman,"Kingrush player supports push IK");Check(e.targetChangeInterval==1.5f&&e.targetZoneSize==40f,"1.5-second, 40-degree timing retained");CheckSharedTowerInteraction();PlaceAndBegin();return;}
+        if(phase==0){if(Time.time-mark<.8f)return;Check(e.animator.isHuman,"Kingrush player supports push IK");Check(e.targetChangeInterval==1.5f&&e.targetZoneSize==40f,"1.5-second, 40-degree timing retained");BeginNormalMovementCheck();return;}
+        if(phase==7){if(Time.time-mark<.6f)return;Check(e.animator.GetBool("IsGrounded")&&e.animator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Locomotion"),"Normal idle uses locomotion instead of the airborne pose");walkStart=e.movement.transform.position;QueueKey(Key.W);mark=Time.time;phase=8;return;}
+        if(phase==8){if(Time.time-mark<.35f)return;Check(Vector3.Distance(walkStart,e.movement.transform.position)>.5f&&e.animator.GetFloat("Speed")>.5f&&e.animator.GetBool("IsGrounded"),"Normal walking moves and animates while grounded");QueueKey(Key.Space);mark=Time.time;phase=9;return;}
+        if(phase==9){if(Time.time-mark<.2f)return;ReleaseKeys();Check(!e.animator.GetBool("IsGrounded"),"Jump still enters the airborne animation");phase=10;return;}
+        if(phase==10){if(Time.time-mark<1.9f)return;Check(e.animator.GetBool("IsGrounded")&&e.animator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Locomotion"),"Landing returns to normal locomotion");CheckSharedTowerInteraction();PlaceAndBegin();return;}
         if(phase==1){if(!e.CurrentCrystal)throw new Exception("Rear walk cancelled before holding "+c.name);if(!e.IsTiming)return;Check(!e.movement.enabled&&!e.capsule.enabled&&!shared.enabled&&!prompt.activeSelf,"Player and shared E input paused; prompt hidden while holding");if(!cancelledOnce){cancelledOnce=true;e.CancelInteraction();phase=6;return;}if(index==0&&c.CompletedStages==0){e.pointerAngle=e.targetAngle+180;Check(!e.TryTimingInput()&&c.CompletedStages==0,"A miss retains progress");}e.pointerAngle=e.targetAngle;Check(e.TryTimingInput(),"Successful push "+c.name+" stage "+c.CompletedStages);BeginFootCheck();phase=2;return;}
         if(phase==6){if(e.CurrentCrystal)return;Check(e.movement.enabled&&e.capsule.enabled&&shared.enabled,"Cancel restores movement and shared interaction");PlaceAndBegin();return;}
         if(phase==2){SampleFeet(c);if(c.IsMoving || (c.IsComplete && e.CurrentCrystal))return;Check(sampledFeet&&footMotion>.03f,"Feet move relative to the player during push ("+footMotion.ToString("F3")+" m)");if(!c.IsComplete){phase=1;return;}if(e.CurrentCrystal)return;Check(e.movement.enabled&&e.capsule.enabled&&shared.enabled,"Controls and shared interaction restored after "+c.name);Check(c.GetComponent<StormCrystalShooter>().IsLit,"Completed crystal lit and firing");index++;if(index<3){PlaceAndBegin();return;}Check(e.core.IsActive&&e.core.beam.enabled&&e.core.fragments.All(f=>f.enabled),"Core, beam and all fragments activated");mark=Time.time;phase=3;return;}
