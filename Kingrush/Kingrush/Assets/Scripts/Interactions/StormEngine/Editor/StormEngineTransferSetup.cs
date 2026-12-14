@@ -117,7 +117,14 @@ public static class StormEngineTransferSetup
         settings.ApplyModifiedPropertiesWithoutUndo();
         var marker=core.crystals[0].pushPosition;player.transform.SetPositionAndRotation(marker.position,marker.rotation);
         if(!move.animator||!move.animator.isHuman)throw new Exception("The existing player needs a humanoid Animator for the supplied push clips");
-        var cameraGO=new GameObject("Demo Camera",typeof(Camera),typeof(AudioListener));cameraGO.tag="MainCamera";cameraGO.transform.position=center+new Vector3(7,8,7);cameraGO.transform.LookAt(center+Vector3.up*.6f);
+        // Use the team's existing third-person rig instead of a fixed overview camera.
+        var cameraGO=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Player/CameraHolder.prefab"));
+        var follow=cameraGO.GetComponent<CameraMovement>();
+        follow.playerBody=player.transform;follow.cameraPivot=Child(player.transform,"CameraPosition");
+        var look=cameraGO.GetComponentInChildren<MouseMovement>();look.playerBody=player.transform;
+        cameraGO.transform.SetPositionAndRotation(follow.cameraPivot.position,Quaternion.Euler(0,player.transform.eulerAngles.y,0));
+        look.transform.localRotation=Quaternion.Euler(15,0,0);
+        look.transform.localPosition=look.transform.localRotation*Vector3.back*look.distance;
         var sun=new GameObject("Demo Sun",typeof(Light));sun.GetComponent<Light>().type=LightType.Directional;sun.GetComponent<Light>().intensity=1.5f;sun.transform.rotation=Quaternion.Euler(45,-25,0);
         RenderSettings.ambientLight=new Color(.65f,.7f,.8f);
         for(int i=0;i<3;i++) {
