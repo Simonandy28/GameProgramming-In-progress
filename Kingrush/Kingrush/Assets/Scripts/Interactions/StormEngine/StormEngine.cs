@@ -14,6 +14,7 @@ public class StormEngine : MonoBehaviour
     public MouseMovement look;
     public Animator animator;
     public CharacterController capsule;
+    public InteractionController interactor;
     [Header("Storm Engine")]
     public StormEngineCore core;
     [Min(0.1f)] public float interactionDistance = 2f;
@@ -25,7 +26,6 @@ public class StormEngine : MonoBehaviour
     public float approachStepHeight = 0.75f;
     [Range(0f, 0.5f)] public float crouchAmount = 0.3f;
     [Header("UI")]
-    public TMP_Text prompt;
     public GameObject timingPanel;
     public RectTransform pointer;
     public Image targetZone;
@@ -45,13 +45,14 @@ public class StormEngine : MonoBehaviour
     private Vector3[] path;
     private int waypoint, pushLayer;
     private float elapsed, targetTimer, weight, fallSpeed, oldStep;
-    private bool combatWasOn, lookWasOn, capsuleWasOn, rootWasOn;
+    private bool combatWasOn, lookWasOn, capsuleWasOn, rootWasOn, interactorWasOn;
 
     void Start() {
+        // Ignore an unconfigured component; the installer supplies these references.
+        if (!movement || !animator || !capsule || !core || !timingPanel) { enabled = false; return; }
         player = movement.transform;
         pushLayer = animator.GetLayerIndex("Storm Engine Push");
         timingPanel.SetActive(false);
-        prompt.gameObject.SetActive(false);
     }
     bool CanInteract() => (!health || health.IsAlive) && movement.enabled && (!combat || !combat.attackArea || !combat.attackArea.activeSelf) && !animator.GetCurrentAnimatorStateInfo(1).IsName("HumanM@Attack2H01");
 
@@ -60,7 +61,7 @@ public class StormEngine : MonoBehaviour
         var keys = Keyboard.current;
         if (current && health && !health.IsAlive) { EndInteraction(); return; }
         if (current && keys != null && keys.escapeKey.wasPressedThisFrame) CancelInteraction();
-        if (!current) { CheckNearby(keys); return; }
+        if (!current) return;
         elapsed += Time.deltaTime;
         if (phase == Phase.Walking) { Walk(); return; }
         if (phase == Phase.Connecting || phase == Phase.Releasing) {
@@ -86,22 +87,13 @@ public class StormEngine : MonoBehaviour
         if (keys != null && keys.spaceKey.wasPressedThisFrame) TryTimingInput();
     }
 
-    void CheckNearby(Keyboard keys) {
-        StormCrystal nearby = null;
-        float nearest = interactionDistance;
-        if (CanInteract()) foreach (var crystal in core.crystals) {
-            float distance = Vector3.Distance(player.position, crystal.transform.position);
-            if (crystal.IsComplete || crystal.IsMoving || distance >= nearest) continue;
-            nearest = distance;
-            nearby = crystal;
-        }
-        prompt.gameObject.SetActive(nearby);
-        if (nearby && keys != null && keys.eKey.wasPressedThisFrame) BeginInteraction(nearby);
-    }
+    // The shared InteractionController handles detection, the E key and the prompt.
+    public bool CanBeginInteraction(StormCrystal crystal) => isActiveAndEnabled && Time.timeScale > 0f && player && !current && crystal &&
+        !crystal.IsComplete && !crystal.IsMoving && CanInteract() &&
+        Vector3.Distance(player.position, crystal.transform.position) <= interactionDistance;
 
     public bool BeginInteraction(StormCrystal crystal) {
-        if (current || !crystal || crystal.IsComplete || crystal.IsMoving || !CanInteract() ||
-            Vector3.Distance(player.position, crystal.transform.position) > interactionDistance) return false;
+        if (!CanBeginInteraction(crystal)) return false;
         Vector3 direction = crystal.target.position - crystal.StartPosition;
         direction.y = 0;
         facing = Quaternion.LookRotation(direction);
@@ -118,8 +110,14 @@ public class StormEngine : MonoBehaviour
         capsule.enabled = true;
         capsule.stepOffset = Mathf.Max(oldStep, approachStepHeight);
         animator.SetFloat("Speed", 1f);
-        prompt.gameObject.SetActive(false);
+        StartCoroutine(PauseSharedInteraction());
         return true;
+    }
+
+    System.Collections.IEnumerator PauseSharedInteraction() {
+        // Let the shared controller hide its prompt before pausing its E input.
+        yield return null;
+        if (current && interactor) interactor.enabled = false;
     }
 
     bool FindPath(Vector3 destination) {
@@ -209,11 +207,13 @@ public class StormEngine : MonoBehaviour
             lookWasOn = look && look.enabled;
             capsuleWasOn = capsule.enabled;
             rootWasOn = animator.applyRootMotion;
+            interactorWasOn = interactor && interactor.enabled;
             oldStep = capsule.stepOffset;
         }
         movement.enabled = allow && (!health || health.IsAlive);
         if (combat) { combat.enabled = allow && combatWasOn && (!health || health.IsAlive); combat.EndAttack(); }
         if (look) look.enabled = allow && lookWasOn;
+        if (allow && interactor) interactor.enabled = interactorWasOn;
         capsule.enabled = allow && capsuleWasOn;
         capsule.stepOffset = oldStep;
         animator.applyRootMotion = allow && rootWasOn;
@@ -263,7 +263,6 @@ public class StormEngine : MonoBehaviour
     }
     void OnDisable() {
         if (current) EndInteraction();
-        if (prompt) prompt.gameObject.SetActive(false);
     }
 }
 

@@ -2953,7 +2953,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StormEngineInstaller
   core: {fileID: 806918344685583653}
   interactionController: {fileID: 9100000, guid: c4e733460c54ba7468d7d00521d19f86, type: 2}
-  prompt: {fileID: 4969951840657936101}
   progressText: {fileID: 1554964912498173112}
   feedback: {fileID: 6644914680327558060}
   timingPanel: {fileID: 2291162476673531438}
@@ -3499,6 +3498,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5843428338050622902, guid: fb582c223e5f9de44b745ae12320c4f8, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1420038129794286235}
+    - targetCorrespondingSourceObject: {fileID: 5843428338050622902, guid: fb582c223e5f9de44b745ae12320c4f8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9221173594493019945}
   m_SourcePrefab: {fileID: 100100000, guid: fb582c223e5f9de44b745ae12320c4f8, type: 3}
 --- !u!1 &1566926405215801592 stripped
 GameObject:
@@ -3559,6 +3561,20 @@ MonoBehaviour:
   ballPrefab: {fileID: 552955958921768689, guid: 0f362fb031485074fa6da18aa267a7ee, type: 3}
   shotInterval: 1
   attackRange: 8
+--- !u!114 &9221173594493019945
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1566926405215801592}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0ee909e42662ef448af17a5f1fc3703, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StormCrystalInteraction
+  crystal: {fileID: 245157525369657417}
+  installer: {fileID: 8472970700715470119}
 --- !u!23 &3007840883855716555 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 7861929279821038981, guid: fb582c223e5f9de44b745ae12320c4f8, type: 3}
@@ -3702,17 +3718,6 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 1687479453387073404, guid: 8e572e59c5406674a8e63b091e8bf6a2, type: 3}
   m_PrefabInstance: {fileID: 6095236820768041370}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &4969951840657936101 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1184008296683906943, guid: 8e572e59c5406674a8e63b091e8bf6a2, type: 3}
-  m_PrefabInstance: {fileID: 6095236820768041370}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!224 &5940992773254611238 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 496527267971967164, guid: 8e572e59c5406674a8e63b091e8bf6a2, type: 3}
@@ -3818,6 +3823,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5843428338050622902, guid: fb582c223e5f9de44b745ae12320c4f8, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8571874458955235085}
+    - targetCorrespondingSourceObject: {fileID: 5843428338050622902, guid: fb582c223e5f9de44b745ae12320c4f8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9028003811871274838}
   m_SourcePrefab: {fileID: 100100000, guid: fb582c223e5f9de44b745ae12320c4f8, type: 3}
 --- !u!1 &601024848494656647 stripped
 GameObject:
@@ -3878,6 +3886,20 @@ MonoBehaviour:
   ballPrefab: {fileID: 552955958921768689, guid: 0f362fb031485074fa6da18aa267a7ee, type: 3}
   shotInterval: 1
   attackRange: 8
+--- !u!114 &9028003811871274838
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 601024848494656647}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0ee909e42662ef448af17a5f1fc3703, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StormCrystalInteraction
+  crystal: {fileID: 7427961639794423259}
+  installer: {fileID: 8472970700715470119}
 --- !u!23 &3770758573860609204 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 7861929279821038981, guid: fb582c223e5f9de44b745ae12320c4f8, type: 3}
@@ -3977,6 +3999,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5843428338050622902, guid: fb582c223e5f9de44b745ae12320c4f8, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1951945415777811007}
+    - targetCorrespondingSourceObject: {fileID: 5843428338050622902, guid: fb582c223e5f9de44b745ae12320c4f8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4663517508958864501}
   m_SourcePrefab: {fileID: 100100000, guid: fb582c223e5f9de44b745ae12320c4f8, type: 3}
 --- !u!1 &856036646964648983 stripped
 GameObject:
@@ -4037,6 +4062,20 @@ MonoBehaviour:
   ballPrefab: {fileID: 552955958921768689, guid: 0f362fb031485074fa6da18aa267a7ee, type: 3}
   shotInterval: 1
   attackRange: 8
+--- !u!114 &4663517508958864501
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 856036646964648983}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0ee909e42662ef448af17a5f1fc3703, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StormCrystalInteraction
+  crystal: {fileID: 1560109215786479172}
+  installer: {fileID: 8472970700715470119}
 --- !u!23 &4026896259419208740 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 7861929279821038981, guid: fb582c223e5f9de44b745ae12320c4f8, type: 3}

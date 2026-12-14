@@ -8,7 +8,7 @@ public class StormEngineInstaller : MonoBehaviour
 {
     public StormEngineCore core;
     public RuntimeAnimatorController interactionController;
-    public TMP_Text prompt, progressText, feedback;
+    public TMP_Text progressText, feedback;
     public GameObject timingPanel;
     public RectTransform pointer;
     public Image targetZone;
@@ -17,6 +17,7 @@ public class StormEngineInstaller : MonoBehaviour
     private StormEngine interaction;
     private Animator actorAnimator;
     private RuntimeAnimatorController originalController;
+    public StormEngine Interaction => interaction;
 
     void Start() {
         var movement = FindAnyObjectByType<PlayerMovement>();
@@ -33,10 +34,10 @@ public class StormEngineInstaller : MonoBehaviour
         interaction.health = movement.GetComponent<Health>();
         interaction.animator = actorAnimator;
         interaction.capsule = movement.GetComponent<CharacterController>();
+        interaction.interactor = movement.GetComponent<InteractionController>();
         foreach (var look in FindObjectsByType<MouseMovement>())
             if (look.playerBody == movement.transform) interaction.look = look;
         interaction.core = core;
-        interaction.prompt = prompt;
         interaction.timingPanel = timingPanel;
         interaction.pointer = pointer;
         interaction.targetZone = targetZone;
