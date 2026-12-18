@@ -1,0 +1,185 @@
+{
+  "created": "2026-12-19T01:37:23.945922",
+  "scripts": {
+    "Assets/Scripts/Interactions/Warheart/WarheartInteraction.cs": {
+      "lines": 296,
+      "sha256": "ec83ea9e198f1e1619d149520c1b80e991c0d415d865f7e6de46c86bd950b793",
+      "bytes": 8290
+    },
+    "Assets/Scripts/Interactions/Warheart/WarheartController.cs": {
+      "lines": 286,
+      "sha256": "0c357e48053547abe5482a56be6313e4a0b42ab1d6fdae9959c3cf0ea6ea5dcf",
+      "bytes": 7596
+    },
+    "Assets/Scripts/Interactions/Warheart/WarheartControls.cs": {
+      "lines": 129,
+      "sha256": "a7a5583956087cfdb49c7e4150bec9340240e7754d5e766b6a0fe9d6650e7a3f",
+      "bytes": 3395
+    },
+    "Assets/Scripts/Interactions/Warheart/WarheartHands.cs": {
+      "lines": 63,
+      "sha256": "f5d6352504f29b439af7aae33e57b6c2abb464dc26002b98b34ca7aa979e3d6b",
+      "bytes": 1904
+    },
+    "Assets/Scripts/Interactions/Warheart/WarheartCore.cs": {
+      "lines": 109,
+      "sha256": "56c31694ad6be4fa44e39e8739f53b87cfd1615685d882b640f504ca667e4a49",
+      "bytes": 3569
+    },
+    "Assets/Scripts/Interactions/Warheart/WarheartBottle.cs": {
+      "lines": 59,
+      "sha256": "3c2380741bf1f19c8222ca22685c19f24555c0ee2b1f23ffa41ed99a3b13d275",
+      "bytes": 1659
+    },
+    "Assets/Scripts/Interactions/Warheart/Editor/WarheartImportSetup.cs": {
+      "lines": 140,
+      "sha256": "544e8acb6fc485e2bd6538bd4775b842fb19fab78bd4884c04bd81eeeff5ad8a",
+      "bytes": 8240
+    },
+    "Assets/Scripts/Interactions/Warheart/Editor/WarheartImportCheck.cs": {
+      "lines": 184,
+      "sha256": "6500801786b4d3c5744b2a8cc5504888b2d0f555161d53df399e3b735426cd19",
+      "bytes": 15011
+    },
+    "Assets/Scripts/Interfaces/IInteractable.cs": {
+      "lines": 6,
+      "sha256": "b10074eb948f9c1a37b9eeda06d39c2800b9637688d166eeadfcced8a0a7d643",
+      "bytes": 168
+    },
+    "Assets/Scripts/Player/InteractionController.cs": {
+      "lines": 86,
+      "sha256": "118ad5b799e98304899a851eca317e320a85c7c8c7baa94600551682885ce5da",
+      "bytes": 2710
+    },
+    "Assets/Scripts/Player/PlayerMovement.cs": {
+      "lines": 82,
+      "sha256": "8facab9c585c56f62215d4fd004b0c8397a5e3770d3e22f7a4006d7070b93c1a",
+      "bytes": 2136
+    },
+    "Assets/Scripts/Player/PlayerAttack.cs": {
+      "lines": 80,
+      "sha256": "295fcb8982d68c216a253ca0beffe8ed3e81c45cca5605da3b357dc49211a11c",
+      "bytes": 1740
+    },
+    "Assets/Scripts/Player/MouseMovement.cs": {
+      "lines": 57,
+      "sha256": "0f8713e5ccffddbef2c5c8dacd5dba81825a3c75785bef8b8d44a1927ba3365e",
+      "bytes": 1409
+    },
+    "Assets/Scripts/Player/CameraMovement.cs": {
+      "lines": 21,
+      "sha256": "a0e84a8a5a4a2a22c5b641907b61a31c5293a97e4692fc2851903f6463a09214",
+      "bytes": 457
+    },
+    "Assets/Scripts/Player/PlayerHealthUI.cs": {
+      "lines": 29,
+      "sha256": "3bd632a323e0918d442e5a5d2970d5cc2feee27dadb6cdda21fa9d1189469c91",
+      "bytes": 707
+    },
+    "Assets/Scripts/Generell/Health.cs": {
+      "lines": 40,
+      "sha256": "abf0d9b776954c0e031c66e71fcecdbe3d2ae3c439a8388500abefed77f934ce",
+      "bytes": 1025
+    },
+    "Assets/Scripts/Interfaces/IDamageable.cs": {
+      "lines": 5,
+      "sha256": "d2003dd5ad6ffb7fb06c041e29519c4ef8d777d1b31273f28c5b58edc36516ef",
+      "bytes": 102
+    },
+    "Assets/Scripts/Player/SwordHitBox.cs": {
+      "lines": 27,
+      "sha256": "09cc127fd84a2d3d69214b1ecb704d59dac8538a6a51017fd6aa7a5a2c7bb699",
+      "bytes": 761
+    },
+    "Assets/Scripts/Tower/TowerPlacementSlot.cs": {
+      "lines": 72,
+      "sha256": "94e0c3dfa737168fef56572b0a5ae68ab1b0c267ea2e55cb695c0d846008df67",
+      "bytes": 2021
+    },
+    "Assets/InputSystem/InputSystem_Actions.cs": {
+      "lines": 1897,
+      "sha256": "183e36908abfc466534c0d45f1743048233d81a85f7213c39302ee35c2175d0a",
+      "bytes": 90393
+    }
+  },
+  "assets": [
+    "Assets/Scripts/Interactions/Warheart/Editor/WarheartImportCheck.cs",
+    "Assets/Scripts/Interactions/Warheart/Editor/WarheartImportSetup.cs",
+    "Assets/Scripts/Interactions/Warheart/WarheartBottle.cs",
+    "Assets/Scripts/Interactions/Warheart/WarheartController.cs",
+    "Assets/Scripts/Interactions/Warheart/WarheartControls.cs",
+    "Assets/Scripts/Interactions/Warheart/WarheartCore.cs",
+    "Assets/Scripts/Interactions/Warheart/WarheartHands.cs",
+    "Assets/Scripts/Interactions/Warheart/WarheartInteraction.cs",
+    "Assets/Prefabs/Warheart/README.md",
+    "Assets/Prefabs/Warheart/VALIDATION.txt",
+    "Assets/Prefabs/Warheart/Warheart.prefab",
+    "Assets/Animators/Warheart/Clips/Button Pushing.fbx",
+    "Assets/Animators/Warheart/Clips/Pulling Lever.fbx",
+    "Assets/Animators/Warheart/KingrushWarheart.controller",
+    "Assets/ImportedAssets/Warheart/Audio/Failure.wav",
+    "Assets/ImportedAssets/Warheart/Audio/Leak.wav",
+    "Assets/ImportedAssets/Warheart/Audio/Pump.wav",
+    "Assets/ImportedAssets/Warheart/Audio/Success.wav",
+    "Assets/ImportedAssets/Warheart/Audio/Warning.wav",
+    "Assets/ImportedAssets/Warheart/Effects/Backfire.mat",
+    "Assets/ImportedAssets/Warheart/Effects/LeakOrb.mat",
+    "Assets/ImportedAssets/Warheart/Effects/LeakOrb.png",
+    "Assets/ImportedAssets/Warheart/Effects/Success.mat",
+    "Assets/ImportedAssets/Warheart/Effects/WarheartGlow.asset",
+    "Assets/ImportedAssets/Warheart/Materials/BottleGlass.mat",
+    "Assets/ImportedAssets/Warheart/Materials/BottleGlassMasked.png",
+    "Assets/ImportedAssets/Warheart/Materials/BottleLiquid.mat",
+    "Assets/ImportedAssets/Warheart/Materials/CaptureButton.mat",
+    "Assets/ImportedAssets/Warheart/Materials/ControlPedestal.mat",
+    "Assets/ImportedAssets/Warheart/Materials/EnergyCoreRed.mat",
+    "Assets/ImportedAssets/Warheart/Materials/InnerCRing.mat",
+    "Assets/ImportedAssets/Warheart/Materials/OuterShutter.mat",
+    "Assets/ImportedAssets/Warheart/Materials/PumpHandle.mat",
+    "Assets/ImportedAssets/Warheart/Materials/StationaryFrame.mat",
+    "Assets/ImportedAssets/Warheart/Models/Bottle/Meshy_AI_Low_Poly_Clad_Bottle_20261216_texture_fbx/Meshy_AI_Low_Poly_Clad_Bottle_20261216_texture.fbx",
+    "Assets/ImportedAssets/Warheart/Models/Movable/CaptureButton.fbx",
+    "Assets/ImportedAssets/Warheart/Models/Movable/EnergyCore.fbx",
+    "Assets/ImportedAssets/Warheart/Models/Movable/InnerCRing.fbx",
+    "Assets/ImportedAssets/Warheart/Models/Movable/OuterShutterShort.asset",
+    "Assets/ImportedAssets/Warheart/Models/Movable/PumpBase.fbx",
+    "Assets/ImportedAssets/Warheart/Models/Movable/PumpLever.fbx",
+    "Assets/ImportedAssets/Warheart/Models/Stationary/ControlPedestal.fbx",
+    "Assets/ImportedAssets/Warheart/Models/Stationary/StationaryFrame.fbx",
+    "Assets/ImportedAssets/Warheart/Textures/CaptureButton.png",
+    "Assets/ImportedAssets/Warheart/Textures/CaptureButton_normal.png",
+    "Assets/ImportedAssets/Warheart/Textures/ControlPedestal.png",
+    "Assets/ImportedAssets/Warheart/Textures/ControlPedestal_normal.png",
+    "Assets/ImportedAssets/Warheart/Textures/EnergyCore.png",
+    "Assets/ImportedAssets/Warheart/Textures/EnergyCore_emission.png",
+    "Assets/ImportedAssets/Warheart/Textures/EnergyCore_normal.png",
+    "Assets/ImportedAssets/Warheart/Textures/InnerCRing.png",
+    "Assets/ImportedAssets/Warheart/Textures/InnerCRing_normal.png",
+    "Assets/ImportedAssets/Warheart/Textures/OuterShutter.png",
+    "Assets/ImportedAssets/Warheart/Textures/OuterShutter_normal.png",
+    "Assets/ImportedAssets/Warheart/Textures/PumpHandle.png",
+    "Assets/ImportedAssets/Warheart/Textures/PumpHandle_normal.png",
+    "Assets/ImportedAssets/Warheart/Textures/StationaryFrame.png",
+    "Assets/ImportedAssets/Warheart/Textures/StationaryFrame_emission.png",
+    "Assets/ImportedAssets/Warheart/Textures/StationaryFrame_normal.png",
+    "Assets/Scenes/Warheart/WarheartDemo.unity"
+  ],
+  "checklist": [
+    "Compile error fixed: stale WarheartKingdomDemo namespace imports removed.",
+    "Floor uses Ground; scene player Ground Mask includes Ground.",
+    "Runtime ground detection and normal IsGrounded state verified.",
+    "One shared E controller and a visible scene prompt reference.",
+    "General prompt remains on the health Canvas; puzzle energy UI stays separate.",
+    "Player, camera, Animator and hand references are saved directly in the scene.",
+    "No runtime Animator swap, player/camera search or hand-component creation.",
+    "E starts the console and original lever action; E also exits.",
+    "J single/held/rapid button presses, mechanical motion and hand contact verified.",
+    "A/D rotate around the existing rail; charged gap leakage verified.",
+    "Green zone moves every three seconds; five-second bottle absorption completes.",
+    "Tagged backfire applies one hit per target and resets the attempt.",
+    "Death, exit and completion restore control and original capsule clearance.",
+    "No missing scripts; direct references and prepared animation layer verified.",
+    "Model positions, rotations and scales preserved.",
+    "User Controls/Core/Bottle/Hands source preserved; shared player prefab/source unchanged."
+  ]
+}

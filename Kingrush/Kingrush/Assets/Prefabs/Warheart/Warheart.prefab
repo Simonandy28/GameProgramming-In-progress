@@ -8798,10 +8798,11 @@ MonoBehaviour:
   gapWidth: 43
   shutterWidth: 100
   core: {fileID: 8580500103609528835}
+  bottle: {fileID: 7373373160710834496}
   meter: {fileID: 3075355965456762812}
   greenZone: {fileID: 6658352137417772010}
   message: {fileID: 4966859954326943995}
-  bottle: {fileID: 7373373160710834496}
+  interaction: {fileID: 9097448751195690387}
 --- !u!114 &8580500103609528835
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9047,7 +9048,15 @@ MonoBehaviour:
   leverGrip: {fileID: 3003835629680287946}
   buttonTop: {fileID: 981054101605399375}
   consoleEdge: {fileID: 6642829298647798184}
-  interactionAnimator: {fileID: 9100000, guid: 9f265ed5e4ed31b48b0fcf76053c6824, type: 2}
+  movement: {fileID: 0}
+  attack: {fileID: 0}
+  look: {fileID: 0}
+  health: {fileID: 0}
+  interactor: {fileID: 0}
+  capsule: {fileID: 0}
+  animator: {fileID: 0}
+  hands: {fileID: 0}
+  sword: {fileID: 0}
 --- !u!1 &6549201370138609543
 GameObject:
   m_ObjectHideFlags: 0

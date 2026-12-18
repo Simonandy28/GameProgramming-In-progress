@@ -1,51 +1,70 @@
-# Warheart for Kingrush
+# Warheart - direct, beginner-readable setup
 
-This version uses Kingrush's existing player, `InteractionController`, `IInteractable`, health and general interaction prompt. It does not replace your shared player, camera, UI prefabs, scripts or main scenes.
+Open **Assets/Scenes/Warheart/WarheartDemo.unity**, or **Tools > Warheart > Open Kingrush demo**.
+The reviewed demo uses the team's existing player and shared E input.
 
-Based on the Kingrush branch at commit `19b46ce5178fe55b4e5a8c10ff597b121554609a`.
+## What is direct now?
 
-## Import and play
+WarheartInteraction is the console's operating component itself. It implements the existing IInteractable contract.
+The shared InteractionController raycasts the console, displays its prompt and calls this component directly.
+There is no additional adapter, installer or runtime player search.
+The console has saved Inspector references to the intended player's movement, combat, Health, camera look, capsule, Animator, sword and WarheartHands.
+WarheartHands is already on the player's Animator object in the scene; it is not added during gameplay.
+The WarheartController has its console interaction reference assigned directly too.
 
-From GitHub: pull the `Kingrush` branch, open the Unity project at `Kingrush/Kingrush`, then open `Assets/Scenes/Warheart/WarheartDemo.unity` and press Play. The required Warheart assets and scripts are already included; there is no separate package to import.
+The existing shared E controller is retained so towers and other team interactions continue using the same input system.
+Removing that controller from the game would break the team's common interaction contract; it is not an unnecessary Warheart mediator.
 
-For the separately exported Unity package instead:
+## Add to another scene
 
-1. Open your Kingrush Unity project. This package targets Unity 6000.6.11f1 and the packages already used by Kingrush.
-2. Import `Warheart_Kingrush.unitypackage` using Assets > Import Package > Custom Package.
-3. Open `Assets/Scenes/Warheart/WarheartDemo.unity`, or Tools > Warheart > Open Kingrush demo, and press Play.
+1. Place Warheart.prefab and use the team's existing scene player.
+2. Select that scene player outside Play. Use **Tools > Warheart > Set up selected scene player**, then save.
+3. This optional Editor shortcut assigns the console's player references, creates a scene WarheartHands component if missing and prepares a copy of the player's own Animator only if it lacks the Warheart layer.
+4. The original controller asset and shared player prefab stay unchanged. No controller swapping takes place during Play.
+5. Keep one shared InteractionController. Interaction UI must point to the visible prompt under the general/health Canvas, not a prefab asset. Setup reuses that prompt and can repair an invalid prefab-asset reference.
+6. Put the actual floor collider on **Ground** and include Ground in PlayerMovement's **Ground Mask**.
 
-The demo uses instances of your existing `PlayerCharacter`, `CameraHolder`, `UI/Canvas` and `UI/InteractionPrompt` prefabs. Their prefab assets are not edited or included as replacements in the package.
+You can assign the same fields manually in the Inspector instead of using the Editor shortcut.
+For several consoles/players, assign each console's intended player explicitly rather than using the single-console shortcut.
+The Animator needs the Warheart Ready/Pull/Button states, IK Pass, and WarheartActionSpeed parameter before Play.
+Custom Animator Override Controllers should be prepared deliberately by the team; setup does not discard those overrides.
 
-## Add it to your level
+## UI separation
 
-Drag `Assets/Prefabs/Warheart/Warheart.prefab` into the level. Use the player that already has your shared `InteractionController` and its assigned Interaction UI on the general Canvas. Face the console and press E. Do not add a second player or a second interaction controller.
+The general **Press E** message shares the player's health Canvas and is driven by the shared controller.
+Warheart's energy/green-zone/bottle panel remains separate and only appears while operating.
+There is one general prompt and one shared E controller in the demo.
 
-The console's `WarheartInteraction` implements your global `IInteractable`. Your controller finds it with the existing raycast, displays its message in the shared prompt, and calls `Interact` when E is pressed. Warheart's own energy panel stays separate.
+## Controls and preserved mechanics
 
-The console has a separate interaction Animator assigned. It is borrowed only while operating Warheart, and the exact previous Animator is restored on E exit, death, completion or removal. This also works when Storm Engine has installed its own controller. The previous capsule radius is restored as well; temporary clearance lets the stock player reach the unchanged console.
+- **E** enters and approaches the original standing marker, then pulls the left lever once. **E** also leaves.
+- Each new **J** press immediately adds eight energy and plays the right-button press; holding J adds one charge.
+- **A/D** rotate the outer shutter around the existing rail centre.
+- The inner ring moves with varying speed/direction. An uncovered charged gap leaks energy.
+- The green zone moves every three seconds. Sealed, in-zone energy fills the bottle over five accumulated seconds.
+- Overcharge damages tagged Enemy/Ally/Player targets through the team's IDamageable interface once per target, then resets the attempt.
+- Completion, E exit, death and component disable restore controls and original capsule clearance.
 
-If your player uses a different Animator Controller, select the player and run Tools > Warheart > Prepare selected player's Animator. This creates a separate copy with the Warheart animation layer and assigns it to the console. It does not edit the original Animator asset. Use a humanoid player with the existing Kingrush movement and attack components.
+Normal movement, attack and mouse-look are temporarily paused while operating; enemies and game time continue.
+The saved 0.3 capsule clearance is temporary so the existing player can reach the unchanged console; the original radius is restored.
+Normal grounding comes from the existing movement script/Ground Mask; the approach uses actual capsule contact instead of forcing IsGrounded true.
+Root motion is disabled only during operation and its original setting is restored afterwards.
+The prepared Animator stays assigned throughout entry/operation/exit.
 
-## Controls and mechanics are unchanged
+## What was corrected
 
-- E enters, walks to the existing standing marker and pulls the lever once. E also leaves.
-- Each fresh J press adds eight energy and plays the original button press. Holding J gives one charge.
-- A/D turn the covering arc.
-- An uncovered gap leaks energy at 12 units per second.
-- The green zone moves every three seconds.
-- Keeping energy inside the green zone while sealing the gap fills the bottle. Five accumulated seconds fills it and completes Warheart.
-- Overcharge still bursts, damages nearby real Kingrush Health components and resets the attempt.
+- Removed stale `using WarheartKingdomDemo` imports after the user's scripts became global classes; those imports caused a compile error.
+- Removed runtime Animator replacement and restoration, runtime camera/player searches and dynamic hand-component creation.
+- Kept saved player references and hand alignment directly connected in the scene.
+- Updated the old tests, which expected a Storm installer and runtime Animator replacement.
+- Added tagged collider bodies to test targets, matching the user's physics-based overcharge detection.
+- Retained the user's simplified lever/button/ring/energy/core/bottle code and original model layout.
 
-The models' sizes, positions and rotations match the original Kingdom demo. No rail resizing or alignment repair is applied.
+## Files and checks
 
-## Files
+Six runtime scripts remain: WarheartInteraction, WarheartController, WarheartControls, WarheartHands, WarheartCore and WarheartBottle.
+WarheartInteraction directly operates the player; WarheartHands must be on the Animator for Unity's IK callback.
+Editor tools prepare/save assignments and run checks; they do not install components during normal gameplay.
 
-- `Assets/Scripts/Interactions/Warheart`: six gameplay scripts and Editor setup/verification tools.
-- `Assets/Prefabs/Warheart`: complete reusable mechanism and this guide.
-- `Assets/Animators/Warheart`: separate compatible Animator and the two supplied animation clips.
-- `Assets/ImportedAssets/Warheart`: models, materials, textures, sounds and effects.
-- `Assets/Scenes/Warheart`: isolated shared-player demo.
-
-`WarheartController`, `WarheartControls`, `WarheartCore`, `WarheartHands` and `WarheartBottle` are unchanged from the working Kingdom version. Only the interaction integration is adapted. No copied Kingdom player/input/interface scripts are shipped. Existing Kingrush font assets and normal packages are reused.
-
-This is the Kingrush integration package; keep the original isolated Kingdom demo in its own project. Nothing is committed or pushed automatically.
+The recorded checklist and gameplay results are in VALIDATION.txt.
+This guide describes the reviewed direct-reference version for Kingrush. Older exported Unity packages are not regenerated automatically.

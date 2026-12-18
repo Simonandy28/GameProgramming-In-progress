@@ -1,38 +1,59 @@
 using UnityEngine;
 
-namespace WarheartKingdomDemo
+public class WarheartBottle : MonoBehaviour
 {
-    public class WarheartBottle : MonoBehaviour
+    // Green liquid inside the bottle.
+    [SerializeField] private Transform liquid;
+
+    // Total collection time required to fill the bottle.
+    private const float capacity = 5f;
+
+    private float storedSeconds;
+    private Vector3 fullSize;
+    private Vector3 fullPosition;
+    private float bottom;
+
+    // Current bottle progress.
+    public float StoredSeconds => storedSeconds;
+    public float Fill => storedSeconds / capacity;
+    public bool Full => storedSeconds >= capacity;
+
+    // Save the dimensions and position of the full liquid.
+    void Awake()
     {
-        [SerializeField] private Transform liquid;
-        private float storedSeconds;
-        private Vector3 fullSize, fullPosition;
-        private float bottom;
+        fullSize = liquid.localScale;
+        fullPosition = liquid.localPosition;
 
-        public float StoredSeconds => storedSeconds;
-        public float Fill => storedSeconds / 5f;
-        public bool Full => storedSeconds >= 5f;
+        // Calculate the bottom of the liquid cylinder.
+        bottom = fullPosition.y - fullSize.y;
 
-        void Awake()
-        {
-            fullSize = liquid.localScale;
-            fullPosition = liquid.localPosition;
-            // Unity's cylinder has a height of two before scaling.
-            bottom = fullPosition.y - fullSize.y;
-            ShowLiquid();
-        }
+        ShowLiquid();
+    }
 
-        public void AddEnergy(float seconds)
-        {
-            storedSeconds = Mathf.Clamp(storedSeconds + Mathf.Max(0, seconds), 0, 5);
-            ShowLiquid();
-        }
+    // Collect energy without exceeding the bottle capacity.
+    public void AddEnergy(float seconds)
+    {
+        if (seconds <= 0f)
+            return;
 
-        void ShowLiquid()
-        {
-            liquid.gameObject.SetActive(storedSeconds > 0);
-            liquid.localScale = new Vector3(fullSize.x, fullSize.y * Fill, fullSize.z);
-            liquid.localPosition = new Vector3(fullPosition.x, bottom + fullSize.y * Fill, fullPosition.z);
-        }
+        storedSeconds = Mathf.Min(storedSeconds + seconds, capacity);
+
+        ShowLiquid();
+    }
+
+    // Update the liquid level based on stored energy.
+    void ShowLiquid()
+    {
+        float fill = Fill;
+
+        liquid.gameObject.SetActive(fill > 0f);
+
+        // Increase the height of the liquid.
+        liquid.localScale = new Vector3(
+            fullSize.x, fullSize.y * fill, fullSize.z);
+
+        // Keep the bottom fixed while the liquid rises.
+        liquid.localPosition = new Vector3(
+            fullPosition.x, bottom + fullSize.y * fill, fullPosition.z);
     }
 }

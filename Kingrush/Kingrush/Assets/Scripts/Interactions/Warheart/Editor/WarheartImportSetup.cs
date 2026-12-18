@@ -2,7 +2,6 @@ using UnityEngine;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
-using WarheartKingdomDemo;
 using System.IO;
 
 public static class WarheartImportSetup
@@ -40,63 +39,92 @@ public static class WarheartImportSetup
         var button=machine.AddState("Button");button.motion=Clip("Button Pushing");button.speedParameter="WarheartActionSpeed";button.speedParameterActive=true;
         machine.defaultState=ready;EditorUtility.SetDirty(animator);return animator;
     }
-    public static void BuildAndTest()
-    {
-        try {
-            var controller=PrepareAnimator("Assets/Animators/StormEngine/KingrushStormEngine.controller",AnimatorPath);
-            var root=PrefabUtility.LoadPrefabContents(PrefabPath);
-            try {
-                var interaction=root.GetComponentInChildren<WarheartInteraction>(true);
-                Set(interaction,"interactionAnimator",controller);
-                foreach(var part in root.GetComponentsInChildren<Transform>(true))
-                    if(GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(part.gameObject)>0)throw new System.Exception("Missing component: "+part.name);
-                foreach(var text in root.GetComponentsInChildren<TMPro.TMP_Text>(true))
-                    if(!text.font||!text.fontSharedMaterial)throw new System.Exception("Missing text dependency: "+text.name);
-                PrefabUtility.SaveAsPrefabAsset(root,PrefabPath);
-            } finally {PrefabUtility.UnloadPrefabContents(root);}
-            CreateDemo();AssetDatabase.SaveAssets();
-            WarheartImportCheck.Run();
-        }catch(System.Exception error){File.WriteAllText("Warheart-import-check.txt","FAIL "+error);Debug.LogException(error);EditorApplication.Exit(1);}
-    }
-    static void CreateDemo()
-    {
-        var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
-        PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath));
-        var ground=GameObject.CreatePrimitive(PrimitiveType.Plane);ground.name="Demo ground";ground.layer=3;ground.transform.localScale=Vector3.one*4;
-        var player=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Player/PlayerCharacter.prefab"));
-        player.name="PlayerCharacter";player.tag="Player";player.transform.SetPositionAndRotation(new Vector3(0,.1f,-4.5f),Quaternion.identity);
-        var movement=player.GetComponent<PlayerMovement>();movement.groundMask=1<<3;
-        var canvas=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/Canvas.prefab"));
-        canvas.GetComponent<PlayerHealthUI>().playerHealth=player.GetComponent<Health>();
-        var prompt=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/InteractionPrompt.prefab"),canvas.transform);
-        prompt.name="InteractionPrompt";prompt.SetActive(true);
-        var shared=player.GetComponent<InteractionController>();if(!shared)shared=player.AddComponent<InteractionController>();Set(shared,"_interactionUI",prompt);
-        var camera=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Player/CameraHolder.prefab"));
-        var follow=camera.GetComponent<CameraMovement>();follow.playerBody=player.transform;follow.cameraPivot=player.transform.Find("CameraPosition");
-        var look=camera.GetComponentInChildren<MouseMovement>();look.playerBody=player.transform;
-        camera.transform.SetPositionAndRotation(follow.cameraPivot.position,player.transform.rotation);
-        look.transform.localRotation=Quaternion.Euler(15,0,0);look.transform.localPosition=look.transform.localRotation*Vector3.back*look.distance;
-        var sun=new GameObject("Demo sun").AddComponent<Light>();sun.type=LightType.Directional;sun.intensity=1.5f;sun.transform.rotation=Quaternion.Euler(45,-30,0);RenderSettings.ambientLight=Color.gray;
-        Directory.CreateDirectory("Assets/Scenes/Warheart");EditorSceneManager.SaveScene(scene,ScenePath);
-    }
     [MenuItem("Tools/Warheart/Open Kingrush demo")]
     public static void OpenDemo()
     {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) return;
         if(!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;
         EditorSceneManager.OpenScene(ScenePath);
     }
-    [MenuItem("Tools/Warheart/Prepare selected player's Animator")]
+    [MenuItem("Tools/Warheart/Set up selected scene player")]
     public static void PrepareSelectedPlayer()
     {
-        var player=Selection.activeGameObject?Selection.activeGameObject.GetComponentInParent<PlayerMovement>():null;
-        var console=Object.FindAnyObjectByType<WarheartInteraction>();
-        if(!player||!player.animator||!console){Debug.LogWarning("Select the existing player and place the Warheart prefab in the scene first.");return;}
-        string source=AssetDatabase.GetAssetPath(player.animator.runtimeAnimatorController);
-        string path=AssetDatabase.GenerateUniqueAssetPath("Assets/Animators/Warheart/PlayerWarheart.controller");
-        var controller=PrepareAnimator(source,path);Set(console,"interactionAnimator",controller);
-        EditorSceneManager.MarkSceneDirty(console.gameObject.scene);AssetDatabase.SaveAssets();
-        Debug.Log("Prepared a separate controller for this Warheart. The player's controller asset is unchanged.");
+        var player = Selection.activeGameObject ? Selection.activeGameObject.GetComponentInParent<PlayerMovement>() : null;
+        var console = Object.FindAnyObjectByType<WarheartInteraction>();
+        if (!player || !player.animator || !console || EditorUtility.IsPersistent(player) || EditorApplication.isPlaying)
+        {
+            Debug.LogWarning("Select the scene player and place Warheart in the scene, outside Play mode.");
+            return;
+        }
+        var original = player.animator.runtimeAnimatorController as AnimatorController;
+        if (!original)
+        {
+            Debug.LogWarning("Prepare the Warheart layer on the player's intended Animator Controller.");
+            return;
+        }
+        bool prepared = false;
+        foreach (var layer in original.layers)
+            if (layer.name == "Warheart") prepared = true;
+        if (!prepared)
+        {
+            string path = AssetDatabase.GenerateUniqueAssetPath("Assets/Animators/Warheart/PlayerWarheart.controller");
+            var copy = PrepareAnimator(AssetDatabase.GetAssetPath(original), path);
+            Undo.RecordObject(player.animator, "Prepare Warheart animation");
+            player.animator.runtimeAnimatorController = copy;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(player.animator);
+        }
+        ConnectScenePlayer(player, console);
+        AssetDatabase.SaveAssets();
+        EditorSceneManager.MarkSceneDirty(player.gameObject.scene);
+        Debug.Log("Warheart player references saved directly in the scene. Save the scene before Play.");
     }
+
+    // These assignments are Editor-only; gameplay uses the saved Inspector fields.
+    public static void ConnectScenePlayer(PlayerMovement player, WarheartInteraction console)
+    {
+        Set(console, "movement", player);
+        Set(console, "attack", player.GetComponent<PlayerAttack>());
+        Set(console, "health", player.GetComponent<Health>());
+        Set(console, "capsule", player.GetComponent<CharacterController>());
+        Set(console, "interactor", player.GetComponent<InteractionController>());
+        var shared = player.GetComponent<InteractionController>();
+        var uiField = new SerializedObject(shared).FindProperty("_interactionUI");
+        if (!uiField.objectReferenceValue || EditorUtility.IsPersistent(uiField.objectReferenceValue))
+        {
+            foreach (var healthUI in Object.FindObjectsByType<PlayerHealthUI>())
+            {
+                if (healthUI.playerHealth != player.GetComponent<Health>()) continue;
+                var prompt = healthUI.transform.Find("InteractionPrompt");
+                if (!prompt) prompt = healthUI.transform.Find("InteractionUI");
+                if (!prompt)
+                {
+                    var added = (GameObject)PrefabUtility.InstantiatePrefab(
+                        AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/InteractionPrompt.prefab"), healthUI.transform);
+                    prompt = added.transform;
+                }
+                prompt.gameObject.SetActive(true);
+                Set(shared, "_interactionUI", prompt.gameObject);
+                break;
+            }
+        }
+        Set(console, "animator", player.animator);
+        foreach (var camera in Object.FindObjectsByType<MouseMovement>())
+            if (camera.playerBody == player.transform) Set(console, "look", camera);
+        var hands = player.animator.GetComponent<WarheartHands>();
+        if (!hands) hands = Undo.AddComponent<WarheartHands>(player.animator.gameObject);
+        Set(console, "hands", hands);
+        foreach (var part in player.GetComponentsInChildren<Transform>(true))
+            if (part.name == "Sword") Set(console, "sword", part.gameObject);
+        var machine = console.GetComponentInParent<WarheartController>();
+        Set(machine, "interaction", console);
+        if (player.groundMask.value == 0)
+        {
+            Undo.RecordObject(player, "Set Ground Mask");
+            player.groundMask = LayerMask.GetMask("Ground");
+            PrefabUtility.RecordPrefabInstancePropertyModifications(player);
+        }
+    }
+
     public static void ExportPackage()
     {
         Directory.CreateDirectory("Exports");

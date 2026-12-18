@@ -1,146 +1,296 @@
-namespace WarheartKingdomDemo
-{
 using UnityEngine;
 using UnityEngine.InputSystem;
-using IInteractable = global::IInteractable;
-using InteractionController = global::InteractionController;
-using PlayerMovement = global::PlayerMovement;
-using PlayerAttack = global::PlayerAttack;
-using MouseMovement = global::MouseMovement;
-using Health = global::Health;
 
-// Reuses the team's existing interface; no new interaction system is introduced.
+// Connects Warheart to the team's existing interaction system.
 public class WarheartInteraction : MonoBehaviour, IInteractable
 {
+    // Mechanism references.
     [SerializeField] private WarheartController machine;
     [SerializeField] private WarheartControls controls;
     [SerializeField] private Transform standingPosition;
     [SerializeField] private GameObject puzzleUI;
+
+    // Hand positioning markers.
     [SerializeField] private Transform leverGrip, buttonTop, consoleEdge;
-    [SerializeField] private RuntimeAnimatorController interactionAnimator;
-    private RuntimeAnimatorController originalAnimator;
-    private float originalRadius;
-    private WarheartHands hands;
-    private GameObject sword;
-    private bool swordWasOn;
-    private PlayerMovement movement;
-    private PlayerAttack attack;
-    private MouseMovement look;
-    private Health health;
-    private InteractionController interactor;
-    private CharacterController capsule;
-    private Animator animator;
+
+    // Assigned directly in the scene Inspector; no runtime player search.
+    [SerializeField] private PlayerMovement movement;
+    [SerializeField] private PlayerAttack attack;
+    [SerializeField] private MouseMovement look;
+    [SerializeField] private Health health;
+    [SerializeField] private InteractionController interactor;
+    [SerializeField] private CharacterController capsule;
+    [SerializeField] private Animator animator;
+    [SerializeField] private WarheartHands hands;
+    [SerializeField] private GameObject sword;
+
+    // Original player settings.
     private AnimatorCullingMode oldCulling;
-    private bool operating, arriving, movementWasOn, attackWasOn, lookWasOn, capsuleWasOn;
+    private float originalRadius;
+
+    private bool swordWasOn;
+    private bool attackWasOn;
+    private bool lookWasOn;
+    private bool interactorWasOn;
+    private bool rootMotionWasOn;
+
+    // Interaction state.
+    private bool operating;
+    private bool arriving;
     private float arrivalTime;
     private int layer;
+
     public bool Operating => operating && !arriving;
+
     public string InteractMessage => "Press E to pull the lever and start.";
 
+
+    // Check whether the mechanism is available.
     public bool CanInteract()
     {
-        return !operating && !machine.Activated && Time.timeScale > 0;
+        return machine != null && !operating && !machine.Activated && Time.timeScale > 0f;
     }
+
+
+    // Start interaction using the team's existing E system.
     public bool Interact(InteractionController player)
     {
-        if (!CanInteract()) return false;
-        movement = player.GetComponent<PlayerMovement>();
-        health = player.GetComponent<Health>();
-        if (!movement || !movement.enabled || (health && !health.IsAlive)) return false;
-        animator = movement.animator;
-        capsule = player.GetComponent<CharacterController>();
-        if (!animator || !animator.isHuman || !capsule) return false;
-        originalAnimator = animator.runtimeAnimatorController;
-        // Only borrow the Warheart controller while this interaction owns the player.
-        if (animator.GetLayerIndex("Warheart") < 0 && interactionAnimator)
-            animator.runtimeAnimatorController = interactionAnimator;
-        layer = animator.GetLayerIndex("Warheart");
-        if (layer < 0) {
-            animator.runtimeAnimatorController = originalAnimator;
-            Debug.LogWarning("Assign the Warheart interaction Animator on the console.", this);
+        if (!CanInteract())
+            return false;
+
+        if (movement == null || animator == null || capsule == null || hands == null)
+        {
+            Debug.LogWarning("Assign the scene player references on WarheartInteraction, or use Tools > Warheart > Set up selected scene player.", this);
             return false;
         }
+        if (player != interactor || !movement.enabled || !capsule.enabled)
+            return false;
+        if (health != null && !health.IsAlive)
+            return false;
+
+        layer = animator.GetLayerIndex("Warheart");
+        if (!animator.isHuman || layer < 0)
+        {
+            Debug.LogWarning("Prepare the scene player's Warheart animation layer before Play.", this);
+            return false;
+        }
+        interactorWasOn = interactor.enabled;
         oldCulling = animator.cullingMode;
+        rootMotionWasOn = animator.applyRootMotion;
         animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-        interactor = player;
-        attack = player.GetComponent<PlayerAttack>();
-        // The team's wider capsule needs the same operating clearance as the original demo.
+        animator.applyRootMotion = false;
+
+        HideSword();
+        DisableControls();
+
+        // Reduce the capsule radius for console clearance.
         originalRadius = capsule.radius;
-        capsule.radius = Mathf.Min(originalRadius, .3f);
-        foreach (MouseMovement camera in FindObjectsByType<MouseMovement>(FindObjectsSortMode.None))
-            if (camera.playerBody == player.transform) look = camera;
-        foreach (Transform part in movement.GetComponentsInChildren<Transform>(true))
-            if (part.name == "Sword") { sword = part.gameObject; swordWasOn = sword.activeSelf; sword.SetActive(false); break; }
-        movementWasOn = movement.enabled;
-        attackWasOn = attack && attack.enabled;
-        lookWasOn = look && look.enabled;
-        capsuleWasOn = capsule.enabled;
-        movement.enabled = false;
-        if (attack) { attack.EndAttack(); attack.enabled = false; }
-        if (look) look.enabled = false;
-        operating = arriving = true;
-        arrivalTime = 0;
-        animator.SetFloat("Speed", 1);
-        animator.SetBool("IsGrounded", true);
+        capsule.radius = Mathf.Min(originalRadius, 0.3f);
+
+        operating = true;
+        arriving = true;
+        arrivalTime = 0f;
+
+        animator.SetFloat("Speed", 1f);
+
         machine.BeginAttempt();
+
         return true;
     }
+
+
+    // Handle arrival and interaction cancellation.
     void Update()
     {
-        if (!operating || Time.timeScale == 0) return;
-        if (!movement || (health && !health.IsAlive)) { Exit(); return; }
-        // One update lets the shared controller hide its prompt before pausing it.
-        if (arrivalTime > .05f) interactor.enabled = false;
-        if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame && arrivalTime > .15f) { Exit(); return; }
+        if (!operating || Time.timeScale == 0f)
+            return;
+
+        if (movement == null || (health != null && !health.IsAlive))
+        {
+            Exit();
+            return;
+        }
+
         arrivalTime += Time.deltaTime;
-        if (!arriving) return;
-        Vector3 destination = standingPosition.position;
-        Vector3 step = destination - movement.transform.position;
-        step.y = 0;
-        capsule.Move(Vector3.ClampMagnitude(step, movement.moveSpeed * Time.deltaTime) + Vector3.down * 2 * Time.deltaTime);
-        movement.transform.rotation = Quaternion.RotateTowards(movement.transform.rotation, standingPosition.rotation, 360 * Time.deltaTime);
-        if (step.magnitude > .08f && arrivalTime < 4) return;
-        if (step.magnitude > .08f) { Exit(); return; }
+
+        // Allow the shared interaction prompt to disappear first.
+        if (arrivalTime > 0.05f && interactor.enabled)
+            interactor.enabled = false;
+
+        Keyboard keys = Keyboard.current;
+
+        if (keys != null && keys.eKey.wasPressedThisFrame &&
+            arrivalTime > 0.15f)
+        {
+            Exit();
+            return;
+        }
+
+        if (arriving)
+            MoveToConsole();
+    }
+
+
+    // Walk directly towards the operating position.
+    void MoveToConsole()
+    {
+        Vector3 direction =
+            standingPosition.position - movement.transform.position;
+
+        direction.y = 0f;
+
+        if (direction.magnitude <= 0.08f)
+        {
+            StartOperating();
+            return;
+        }
+
+        // Cancel if the player cannot reach the console.
+        if (arrivalTime >= 4f)
+        {
+            Exit();
+            return;
+        }
+
+        Vector3 step = Vector3.ClampMagnitude(
+            direction, movement.moveSpeed * Time.deltaTime);
+
+        capsule.Move(step + Vector3.down * 2f * Time.deltaTime);
+        animator.SetBool("IsGrounded", capsule.isGrounded);
+
+        movement.transform.rotation = Quaternion.LookRotation(direction);
+    }
+
+
+    // Start the puzzle after reaching the console.
+    void StartOperating()
+    {
         arriving = false;
-        animator.SetFloat("Speed", 0);
-        hands = animator.GetComponent<WarheartHands>();
-        if (!hands) hands = animator.gameObject.AddComponent<WarheartHands>();
+
+        movement.transform.rotation = standingPosition.rotation;
+        animator.SetFloat("Speed", 0f);
+
         hands.Begin(animator, leverGrip, buttonTop, consoleEdge, layer);
-        animator.SetLayerWeight(layer, 1);
-        animator.CrossFadeInFixedTime("Warheart.Ready", .15f, layer);
+
+        animator.SetLayerWeight(layer, 1f);
+        animator.CrossFadeInFixedTime("Warheart.Ready", 0.15f, layer);
+
         puzzleUI.SetActive(true);
+
         controls.BeginAction(false);
     }
-    public void LeverProgress(float progress) { if (hands) hands.LeverProgress(progress); }
-    public void Play(string state, float speed = 1) { animator.SetFloat("WarheartActionSpeed", speed); animator.CrossFadeInFixedTime("Warheart." + state, .04f, layer, 0); }
-    public void Exit()
+
+
+    // Hide the player's sword during interaction.
+    void HideSword()
     {
-        if (!operating) return;
-        operating = arriving = false;
-        controls.Cancel();
-        if (sword) sword.SetActive(swordWasOn);
-        if (hands) hands.End();
-        puzzleUI.SetActive(false);
-        if (movement) movement.enabled = movementWasOn && (!health || health.IsAlive);
-        if (attack) attack.enabled = attackWasOn && (!health || health.IsAlive);
-        if (look) look.enabled = lookWasOn;
-        if (capsule) {
-            float clearance = Mathf.Max(0, originalRadius - capsule.radius);
-            if (capsule.enabled && clearance > 0 && movement && (!health || health.IsAlive))
-                capsule.Move(-movement.transform.forward * clearance);
-            capsule.radius = originalRadius;
-            capsule.enabled = capsuleWasOn;
-        }
-        if (interactor) interactor.enabled = true;
-        if (animator) {
-            animator.cullingMode = oldCulling;
-            animator.SetLayerWeight(layer, 0);
-            animator.SetFloat("Speed", 0);
-            if (animator.runtimeAnimatorController == interactionAnimator)
-                animator.runtimeAnimatorController = originalAnimator;
+        if (sword != null)
+        {
+            swordWasOn = sword.activeSelf;
+            sword.SetActive(false);
         }
     }
-    void OnDisable() { Exit(); }
-}
 
+
+    // Temporarily disable normal player controls.
+    void DisableControls()
+    {
+        movement.enabled = false;
+
+        if (attack != null)
+        {
+            attackWasOn = attack.enabled;
+            attack.EndAttack();
+            attack.enabled = false;
+        }
+
+        if (look != null)
+        {
+            lookWasOn = look.enabled;
+            look.enabled = false;
+        }
+    }
+
+
+    // Update the player's left-hand position.
+    public void LeverProgress(float progress)
+    {
+        if (hands != null)
+            hands.LeverProgress(progress);
+    }
+
+
+    // Play a Warheart interaction animation.
+    public void Play(string state, float speed = 1f)
+    {
+        animator.SetFloat("WarheartActionSpeed", speed);
+
+        animator.CrossFadeInFixedTime(
+            "Warheart." + state, 0.04f, layer, 0f);
+    }
+
+
+    // Finish the interaction and restore normal gameplay.
+    public void Exit()
+    {
+        if (!operating)
+            return;
+
+        operating = false;
+        arriving = false;
+
+        controls.Cancel();
+        puzzleUI.SetActive(false);
+
+        if (hands != null)
+            hands.End();
+
+        if (sword != null)
+            sword.SetActive(swordWasOn);
+
+        bool alive = health == null || health.IsAlive;
+
+        // Restore the original capsule clearance.
+        if (capsule != null)
+        {
+            float clearance = originalRadius - capsule.radius;
+
+            if (capsule.enabled && clearance > 0f &&
+                movement != null && alive)
+            {
+                capsule.Move(-movement.transform.forward * clearance);
+            }
+
+            capsule.radius = originalRadius;
+        }
+
+        // Fade out this layer; keep the existing Animator Controller assigned.
+        if (animator != null)
+        {
+            animator.SetLayerWeight(layer, 0f);
+            animator.SetFloat("Speed", 0f);
+            animator.cullingMode = oldCulling;
+            animator.applyRootMotion = rootMotionWasOn;
+        }
+
+        // Restore player controls.
+        if (movement != null)
+            movement.enabled = alive;
+
+        if (attack != null)
+            attack.enabled = attackWasOn && alive;
+
+        if (look != null)
+            look.enabled = lookWasOn;
+
+        if (interactor != null)
+            interactor.enabled = interactorWasOn;
+    }
+
+
+    // Restore the player if the mechanism is disabled.
+    void OnDisable()
+    {
+        Exit();
+    }
 }

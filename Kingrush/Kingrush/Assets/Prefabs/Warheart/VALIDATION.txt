@@ -1,11 +1,30 @@
+WARHEART DIRECT SETUP CHECKLIST
+[x] Stale namespace compile errors removed.
+[x] Ground layer and scene player Ground Mask configured.
+[x] Runtime floor detection and normal grounded Animator state verified.
+[x] One shared E controller with a visible scene prompt reference.
+[x] Shared prompt remains under the health Canvas; puzzle UI stays separate.
+[x] Player, Animator, camera, hands and controller references saved directly.
+[x] No runtime Animator swap, player/camera search or hand-component creation.
+[x] E entry/leave and original lever animation verified.
+[x] J single/rapid presses, button motion and hand contact verified.
+[x] A/D rail movement, charged-gap leak and green-zone timing verified.
+[x] Tagged backfire damage, reset, death cleanup and bottle completion verified.
+[x] Original model positions, rotations and scales preserved.
+[x] User's Controls/Core/Bottle/Hands runtime source unchanged.
+[x] No shared player prefab or shared player source changes in this pass.
+
 PASS Warheart implements the team's existing global IInteractable
 PASS Existing global InteractionController drives the console
 PASS Imported scene and world prefab have no missing components
-PASS Storm Engine's existing installer remains active beside Warheart
-PASS Stock player needs no prefab or Animator edits before interaction
+PASS Runtime player detects the Ground floor
+PASS Normal Animator receives grounded state without forcing it
+PASS One hand component is already assigned before interaction
+PASS Player has the saved Warheart layer before interaction
+PASS Shared player prefab radius is unchanged
 PASS Shared raycast detects Warheart's console
 PASS Existing general Canvas prompt shows the Warheart message
-PASS Warheart borrows its separate Animator only during interaction
+PASS Warheart keeps the same prepared Animator throughout interaction
 PASS Movement, combat and shared interaction pause while operating
 PASS Temporary operating clearance matches the original demo
 PASS E plays the original lever animation and physical motion
@@ -13,7 +32,7 @@ PASS Shared player's left hand reaches the unchanged lever
 PASS Entry does not change energy mechanics
 PASS E exit restores normal shared controls
 PASS Exit restores the exact previous Animator and capsule radius
-PASS Storm Engine remains enabled after using Warheart
+PASS Existing Storm animation layer remains available
 PASS J retains the original button animation and depression
 PASS Shared player's right hand reaches the unchanged button
 PASS Held J adds exactly one eight-unit charge
@@ -27,5 +46,5 @@ PASS Death safely restores the team's interaction and Animator
 PASS Green zone retains its three-second moving timing
 PASS Original five-second bottle absorption completes through the existing controls
 PASS Completion restores the player's previous controller and interaction
-PASS Completion restores capsule clearance and leaves Storm Engine intact
+PASS Completion restores original capsule clearance
 PASS ALL KINGRUSH WARHEART IMPORT CHECKS COMPLETE

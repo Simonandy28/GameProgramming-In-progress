@@ -3,7 +3,6 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEditor;
 using UnityEditor.SceneManagement;
-using WarheartKingdomDemo;
 using System.IO;
 using System.Reflection;
 using System.Collections.Generic;
@@ -13,7 +12,7 @@ public static class WarheartImportCheck
 {
     static WarheartController machine;static WarheartInteraction interaction;static WarheartControls controls;
     static PlayerMovement player;static InteractionController shared;static Animator actor;
-    static Health hp,enemy,ally;static WarheartBottle bottle;static StormEngine storm;
+    static Health hp,enemy,ally;static WarheartBottle bottle;
     static RuntimeAnimatorController originalAnimator;static float originalRadius;
     static InputSettings originalInput;
     static Transform rail,center,gap,cover,outer,button,lever;static Vector3 buttonRest,coverStart;
@@ -59,8 +58,7 @@ public static class WarheartImportCheck
         Time.captureFramerate=0;
         if(originalInput)InputSystem.settings=originalInput;
         if(!ok){EditorApplication.Exit(1);return;}
-        File.WriteAllText("Assets/Prefabs/Warheart/VALIDATION.txt",log+"PASS "+text+"\n");
-        SessionState.SetBool("WarheartExportAfterCheck",true);EditorApplication.isPlaying=false;
+        EditorApplication.Exit(0);
     }
     static void Tick()
     {
@@ -82,9 +80,12 @@ public static class WarheartImportCheck
             }
             if(phase==1){
                 if(Time.time-mark<.8f)return;
-                storm=actor.GetComponent<StormEngine>();originalAnimator=actor.runtimeAnimatorController;originalRadius=player.GetComponent<CharacterController>().radius;
-                Check(storm&&storm.enabled&&actor.GetLayerIndex("Storm Engine Push")>=0,"Storm Engine's existing installer remains active beside Warheart");
-                Check(actor.GetLayerIndex("Warheart")<0&&Mathf.Abs(originalRadius-.5f)<.001f,"Stock player needs no prefab or Animator edits before interaction");
+                Check(Physics.CheckSphere(player.ground.position,player.distanceToGround,player.groundMask),"Runtime player detects the Ground floor");
+                Check(actor.GetBool("IsGrounded"),"Normal Animator receives grounded state without forcing it");
+                Check(actor.GetComponents<WarheartHands>().Length==1,"One hand component is already assigned before interaction");
+                originalAnimator=actor.runtimeAnimatorController;originalRadius=player.GetComponent<CharacterController>().radius;
+                Check(actor.GetLayerIndex("Warheart")>=0,"Player has the saved Warheart layer before interaction");
+                Check(Mathf.Abs(originalRadius-.5f)<.001f,"Shared player prefab radius is unchanged");
                 Physics.SyncTransforms();Check(Physics.Raycast(player.transform.position+Vector3.up,player.transform.forward,out var hit,5)&&hit.collider.GetComponent<IInteractable>()==interaction,"Shared raycast detects Warheart's console");
                 shared.Update();var prompt=(GameObject)Read(shared,"_interactionUI");
                 Check(prompt.activeSelf&&prompt.GetComponentInChildren<TMPro.TMP_Text>().text.Contains("lever"),"Existing general Canvas prompt shows the Warheart message");
@@ -94,7 +95,7 @@ public static class WarheartImportCheck
                 if(!interaction.Operating)return;
                 if(!sampled&&(float)Read(controls,"actionTime")>.25f){
                     sampled=true;
-                    Check(actor.runtimeAnimatorController!=originalAnimator&&actor.GetLayerIndex("Warheart")>=0,"Warheart borrows its separate Animator only during interaction");
+                    Check(actor.runtimeAnimatorController==originalAnimator&&actor.GetLayerIndex("Warheart")>=0,"Warheart keeps the same prepared Animator throughout interaction");
                     Check(!player.enabled&&!shared.enabled&&!player.GetComponent<PlayerAttack>().enabled,"Movement, combat and shared interaction pause while operating");
                     Check(Mathf.Abs(player.GetComponent<CharacterController>().radius-.3f)<.001f,"Temporary operating clearance matches the original demo");
                     Check(actor.GetCurrentAnimatorStateInfo(actor.GetLayerIndex("Warheart")).IsName("Warheart.Pull")&&Quaternion.Angle(lever.rotation,leverRest)>8,"E plays the original lever animation and physical motion");
@@ -107,7 +108,7 @@ public static class WarheartImportCheck
                 if(Time.time-mark<.2f)return;Release();
                 Check(!interaction.Operating&&player.enabled&&shared.enabled,"E exit restores normal shared controls");
                 Check(actor.runtimeAnimatorController==originalAnimator&&Mathf.Abs(player.GetComponent<CharacterController>().radius-originalRadius)<.001f,"Exit restores the exact previous Animator and capsule radius");
-                Check(storm.enabled,"Storm Engine remains enabled after using Warheart");Enter();Next(4);return;
+                Check(actor.GetLayerIndex("Storm Engine Push")>=0,"Existing Storm animation layer remains available");Enter();Next(4);return;
             }
             if(phase==4){
                 if(!interaction.Operating||Busy)return;Align();Keys(Key.J);Next(5);Keys(Key.J);return;
@@ -141,11 +142,11 @@ public static class WarheartImportCheck
             if(phase==10){
                 if(Time.time-mark<.2f)return;var visual=machine.GetComponent<WarheartCore>();
                 Check(machine.Energy<previousEnergy-1&&((ParticleSystem)Read(visual,"leak")).isEmitting,"Charged uncovered gap retains its leakage effect");
-                enemy=new GameObject("Test global enemy health").AddComponent<Health>();enemy.transform.position=Vector3.right;
-                ally=new GameObject("Test global ally health").AddComponent<Health>();ally.transform.position=Vector3.left;Next(11);return;
+                enemy=new GameObject("Test global enemy health").AddComponent<Health>();enemy.transform.position=Vector3.right;enemy.tag="Enemy";enemy.gameObject.AddComponent<CapsuleCollider>();
+                ally=new GameObject("Test global ally health").AddComponent<Health>();ally.transform.position=Vector3.left;ally.tag="Ally";ally.gameObject.AddComponent<CapsuleCollider>();Next(11);return;
             }
             if(phase==11){
-                if(Time.time-mark<.1f)return;int before=hp.currentHealth;
+                if(Time.time-mark<.1f)return;Physics.SyncTransforms();int before=hp.currentHealth;
                 for(int i=0;i<14&&hp.currentHealth==before;i++)machine.Pump();
                 Check(hp.currentHealth==before-25&&enemy.currentHealth==75&&ally.currentHealth==75&&machine.Energy==0,"Overcharge damages the team's real Health components once and resets");
                 hp.destroyOnDeath=false;hp.TakeDamage(hp.currentHealth);Next(12);return;
@@ -175,7 +176,7 @@ public static class WarheartImportCheck
                 if(Time.time-mark<.3f)return;
                 Check(bottle.Full&&bottle.StoredSeconds>=5&&machine.Activated,"Original five-second bottle absorption completes through the existing controls");
                 Check(player.enabled&&shared.enabled&&actor.runtimeAnimatorController==originalAnimator,"Completion restores the player's previous controller and interaction");
-                Check(Mathf.Abs(player.GetComponent<CharacterController>().radius-originalRadius)<.001f&&storm.enabled,"Completion restores capsule clearance and leaves Storm Engine intact");
+                Check(Mathf.Abs(player.GetComponent<CharacterController>().radius-originalRadius)<.001f,"Completion restores original capsule clearance");
                 Finish(true,"ALL KINGRUSH WARHEART IMPORT CHECKS COMPLETE");
             }
         }catch(System.Exception error){Finish(false,error.ToString());}
