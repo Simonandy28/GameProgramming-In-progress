@@ -1,17 +1,36 @@
 using UnityEngine;
 
-// Put this beside the crystal's collider so the shared raycast can find it.
+// Connects the shared E interaction system to the Storm Engine.
 public class StormCrystalInteraction : MonoBehaviour, IInteractable
 {
     public StormCrystal crystal;
-    public StormEngineInstaller installer;
 
-    public string InteractMessage => "Press E to push the crystal";
+    // Message displayed by the shared interaction system.
+    public string InteractMessage => "Press E to interact";
 
-    public bool CanInteract() => installer && installer.Interaction &&
-        installer.Interaction.CanBeginInteraction(crystal);
+    // Check whether the crystal is available for interaction.
+    public bool CanInteract()
+    {
+        return crystal != null && !crystal.IsComplete && !crystal.IsMoving;
+    }
 
-    public bool Interact(InteractionController interactor) => CanInteract() &&
-        interactor == installer.Interaction.interactor &&
-        installer.Interaction.BeginInteraction(crystal);
+    // Start the puzzle when the player presses E.
+    public bool Interact(InteractionController player)
+    {
+        if (!CanInteract())
+            return false;
+
+        StormEngine engine = player.GetComponentInChildren<StormEngine>();
+
+        if (engine == null)
+            return false;
+
+        // Make sure the crystal belongs to the correct Storm Engine.
+        StormCrystalShooter shooter = crystal.GetComponent<StormCrystalShooter>();
+
+        if (shooter == null || engine.core != shooter.core)
+            return false;
+
+        return engine.BeginInteraction(crystal);
+    }
 }

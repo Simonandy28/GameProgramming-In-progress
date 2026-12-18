@@ -15,123 +15,156 @@ public static class StormEngineTransferSetup
     const string Prefab = "Assets/Prefabs/StormEngine/StormEngine.prefab";
     const string Controller = "Assets/Animators/StormEngine/KingrushStormEngine.controller";
     const string SharedPrompt = "Assets/Prefabs/UI/InteractionPrompt.prefab";
+    const string CanvasPrefab = "Assets/Prefabs/UI/Canvas.prefab";
+    const string DemoScene = "Assets/Scenes/StormEngine/StormEngineDemo.unity";
     static AnimationClip Clip(string file, string name) => AssetDatabase.LoadAllAssetsAtPath("Assets/Animators/StormEngine/Clips/"+file+".fbx").OfType<AnimationClip>().First(c=>c.name==name);
     static Transform Child(Transform root, string name) => root.GetComponentsInChildren<Transform>(true).First(t=>t.name==name);
-    [MenuItem("Tools/Storm Engine/Build and verify transferred assets")]
-    public static void Build() {
-        try {
-            SeparatePrompt();
-            if (!File.Exists(Controller) && !AssetDatabase.CopyAsset("Assets/Animators/PlayerAnimator.controller", Controller)) throw new Exception("Cannot make a separate Storm Engine animator");
-            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(Controller);
-            if (!controller.layers.Any(l=>l.name=="Storm Engine Push")) {
-                var machine = new AnimatorStateMachine {name="Storm Engine Push"};
-                AssetDatabase.AddObjectToAsset(machine, controller);
-                var inactive = machine.AddState("Inactive"); machine.defaultState=inactive;
-                var connect = machine.AddState("Connect"); connect.motion=Clip("PushSequence","StormConnect");
-                var push = machine.AddState("Push"); push.motion=Clip("PushLoop","StormPush");
-                var hold = machine.AddState("Hold"); hold.motion=push.motion; hold.speed=0;
-                controller.AddLayer(new AnimatorControllerLayer {name="Storm Engine Push",stateMachine=machine,defaultWeight=0,iKPass=true,blendingMode=AnimatorLayerBlendingMode.Override});
-                EditorUtility.SetDirty(controller);
-            }
-            var root=PrefabUtility.LoadPrefabContents(Prefab);
-            try {
-                var install=root.GetComponent<StormEngineInstaller>();if(!install)install=root.AddComponent<StormEngineInstaller>();
-                install.core=root.GetComponentInChildren<StormEngineCore>();install.interactionController=controller;
-                install.timingPanel=Child(root.transform,"Timing Minigame").gameObject;
-                install.pointer=Child(root.transform,"Pointer").GetComponent<RectTransform>();
-                install.targetZone=Child(root.transform,"Target Zone").GetComponent<UnityEngine.UI.Image>();
-                install.progressText=Child(root.transform,"Progress").GetComponent<TMP_Text>();
-                install.feedback=Child(root.transform,"Instructions").GetComponent<TMP_Text>();
-                foreach (var crystal in install.core.crystals) {
-                    foreach (var collider in crystal.GetComponentsInChildren<Collider>(true)) {
-                        var interactable = collider.GetComponent<StormCrystalInteraction>();
-                        if (!interactable) interactable = collider.gameObject.AddComponent<StormCrystalInteraction>();
-                        interactable.crystal = crystal;
-                        interactable.installer = install;
-                    }
-                }
-                foreach(var c in install.core.crystals)if(!c.target||!c.pushPosition||!c.leftHand||!c.rightHand||!c.GetComponent<StormCrystalShooter>().ballPrefab)throw new Exception("Missing crystal reference "+c.name);
-                foreach(var t in root.GetComponentsInChildren<Transform>(true))if(GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(t.gameObject)>0)throw new Exception("Missing script on "+t.name);
-                foreach(var renderer in root.GetComponentsInChildren<Renderer>(true))foreach(var material in renderer.sharedMaterials)if(!material||!material.shader)throw new Exception("Missing material/shader on "+renderer.name);
-                PrefabUtility.SaveAsPrefabAsset(root,Prefab);
-            } finally { PrefabUtility.UnloadPrefabContents(root); }
-            CreateDemo();AssetDatabase.SaveAssets();AssetDatabase.Refresh();
-            File.WriteAllText("StormEngine-transfer-build.txt","PASS compiled, separate controller created, prefab wired, dependency references checked, demonstration scene and collider NavMesh generated.\n");
-            Debug.Log("PASS Storm Engine transfer build complete.");
-        } catch(Exception ex) {File.WriteAllText("StormEngine-transfer-build.txt","FAIL "+ex);Debug.LogException(ex);EditorApplication.Exit(1);}
-    }
-    public static void BuildAndTest() { Build(); EditorApplication.delayCall += StormEngineTransferSmokeTest.Run; }
-
-    static void SeparatePrompt() {
-        const string hudPath = "Assets/Prefabs/StormEngine/UI/StormEngineHUD.prefab";
-        var hud = PrefabUtility.LoadPrefabContents(hudPath);
-        try {
-            var oldPrompt = hud.GetComponentsInChildren<TMP_Text>(true).FirstOrDefault(t => t.name == "Interaction Prompt");
-            if (!File.Exists(SharedPrompt)) {
-                if (!oldPrompt) throw new Exception("Cannot find the original interaction prompt");
-                Directory.CreateDirectory("Assets/Prefabs/UI");
-                var copy = UnityEngine.Object.Instantiate(oldPrompt.gameObject);
-                copy.name = "InteractionPrompt";
-                copy.layer = 5;
-                copy.GetComponent<TMP_Text>().text = "Press E to interact";
-                copy.SetActive(true);
-                PrefabUtility.SaveAsPrefabAsset(copy, SharedPrompt);
-                UnityEngine.Object.DestroyImmediate(copy);
-            }
-            if (oldPrompt) {
-                UnityEngine.Object.DestroyImmediate(oldPrompt.gameObject);
-                PrefabUtility.SaveAsPrefabAsset(hud, hudPath);
-            }
-        } finally { PrefabUtility.UnloadPrefabContents(hud); }
-    }
-    static void CreateDemo() {
-        Directory.CreateDirectory("Assets/Scenes/StormEngine");
-        var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
-        var geometry=new GameObject("Storm Engine walkable geometry");
-        var assembly=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Prefab));assembly.transform.SetParent(geometry.transform,true);
-        var core=assembly.GetComponentInChildren<StormEngineCore>();var center=core.platform.bounds.center;
-        var ramps=Child(assembly.transform,"AccessRamps").GetComponentsInChildren<MeshCollider>();float floor=core.crystals.Min(c=>c.transform.position.y)-0.5f;
-        var ground=GameObject.CreatePrimitive(PrimitiveType.Plane);ground.name="Demo Ground";ground.transform.SetParent(geometry.transform);ground.transform.position=new Vector3(center.x,floor,center.z);ground.transform.localScale=Vector3.one*5;
-        Physics.SyncTransforms();
-        var surface=geometry.AddComponent<NavMeshSurface>();surface.collectObjects=CollectObjects.Children;surface.useGeometry=NavMeshCollectGeometry.PhysicsColliders;surface.overrideVoxelSize=true;surface.voxelSize=.06f;surface.BuildNavMesh();
-        Directory.CreateDirectory("Assets/ImportedAssets/StormEngine/Navigation/Demo");
-        var data=surface.navMeshData;if(!AssetDatabase.Contains(data))AssetDatabase.CreateAsset(data,"Assets/ImportedAssets/StormEngine/Navigation/Demo/StormEngineDemoNavMesh.asset");
-        var player=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Player/PlayerCharacter.prefab"));
-        var move=player.GetComponent<PlayerMovement>();if(!move)throw new Exception("Kingrush player has no PlayerMovement");
-        // The shared prefab leaves this mask empty; configure only this demo instance.
-        int groundLayer = LayerMask.NameToLayer("Ground");
-        if (groundLayer < 0) throw new Exception("The demo needs the existing Ground layer");
-        move.groundMask = 1 << groundLayer;
-        foreach (var collider in geometry.GetComponentsInChildren<Collider>())
-            if (!collider.GetComponentInParent<StormCrystal>()) collider.gameObject.layer = groundLayer;
-        // Configure scene instances only: the shared player and health Canvas prefabs stay untouched.
-        var canvas = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Player/Canvas.prefab"));
-        var originalPrompt = canvas.transform.Find("InteractionUI");
-        if (originalPrompt) UnityEngine.Object.DestroyImmediate(originalPrompt.gameObject);
-        var prompt = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(SharedPrompt), canvas.transform);
-        var health = player.GetComponent<Health>(); if (!health) health = player.AddComponent<Health>();
-        canvas.GetComponent<PlayerHealthUI>().playerHealth = health;
-        var shared = player.GetComponent<InteractionController>(); if (!shared) shared = player.AddComponent<InteractionController>();
-        var settings = new SerializedObject(shared);
-        settings.FindProperty("_interactionUI").objectReferenceValue = prompt;
-        settings.ApplyModifiedPropertiesWithoutUndo();
-        var marker=core.crystals[0].pushPosition;player.transform.SetPositionAndRotation(marker.position,marker.rotation);
-        if(!move.animator||!move.animator.isHuman)throw new Exception("The existing player needs a humanoid Animator for the supplied push clips");
-        // Use the team's existing third-person rig instead of a fixed overview camera.
-        var cameraGO=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Player/CameraHolder.prefab"));
-        var follow=cameraGO.GetComponent<CameraMovement>();
-        follow.playerBody=player.transform;follow.cameraPivot=Child(player.transform,"CameraPosition");
-        var look=cameraGO.GetComponentInChildren<MouseMovement>();look.playerBody=player.transform;
-        cameraGO.transform.SetPositionAndRotation(follow.cameraPivot.position,Quaternion.Euler(0,player.transform.eulerAngles.y,0));
-        look.transform.localRotation=Quaternion.Euler(15,0,0);
-        look.transform.localPosition=look.transform.localRotation*Vector3.back*look.distance;
-        var sun=new GameObject("Demo Sun",typeof(Light));sun.GetComponent<Light>().type=LightType.Directional;sun.GetComponent<Light>().intensity=1.5f;sun.transform.rotation=Quaternion.Euler(45,-25,0);
-        RenderSettings.ambientLight=new Color(.65f,.7f,.8f);
-        for(int i=0;i<3;i++) {
-            var enemy=GameObject.CreatePrimitive(PrimitiveType.Capsule);enemy.name="Demo Enemy "+(i+1);var candidate=center+Quaternion.AngleAxis(i*120,Vector3.up)*Vector3.forward*9;NavMeshHit hit;if(NavMesh.SamplePosition(candidate,out hit,10,NavMesh.AllAreas))enemy.transform.position=hit.position;
-            enemy.AddComponent<Health>().maxHealth=12;enemy.AddComponent<StormEngineTarget>();var agent=enemy.AddComponent<NavMeshAgent>();agent.radius=.3f;agent.height=2;agent.baseOffset=1;agent.stoppingDistance=1;agent.speed=2;
-            enemy.AddComponent<StormEngineDemoEnemy>();
+    [MenuItem("Tools/Storm Engine/Open Kingrush demo")]
+    public static void OpenDemo() {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) {
+            Debug.LogWarning("Stop Play mode before opening the Storm Engine demo.");
+            return;
         }
-        EditorSceneManager.SaveScene(scene,"Assets/Scenes/StormEngine/StormEngineDemo.unity");
+        if (!AssetDatabase.LoadAssetAtPath<SceneAsset>(DemoScene)) {
+            Debug.LogError("Cannot find the Storm Engine demo: " + DemoScene);
+            return;
+        }
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        EditorSceneManager.OpenScene(DemoScene);
     }
+
+    static void AddPushLayer(AnimatorController controller)
+    {
+        foreach (var layer in controller.layers)
+            if (layer.name == "Storm Engine Push") return;
+
+        var machine = new AnimatorStateMachine { name = "Storm Engine Push" };
+        AssetDatabase.AddObjectToAsset(machine, controller);
+        machine.defaultState = machine.AddState("Inactive");
+        var connect = machine.AddState("Connect");
+        connect.motion = Clip("PushSequence", "StormConnect");
+        var push = machine.AddState("Push");
+        push.motion = Clip("PushLoop", "StormPush");
+        var hold = machine.AddState("Hold");
+        hold.motion = push.motion;
+        hold.speed = 0;
+        controller.AddLayer(new AnimatorControllerLayer {
+            name = "Storm Engine Push", stateMachine = machine,
+            defaultWeight = 0, iKPass = true,
+            blendingMode = AnimatorLayerBlendingMode.Override
+        });
+        EditorUtility.SetDirty(controller);
+    }
+
+    [MenuItem("Tools/Storm Engine/Set up selected scene player")]
+    public static void PrepareSelectedPlayer()
+    {
+        var player = Selection.activeGameObject ? Selection.activeGameObject.GetComponentInParent<PlayerMovement>() : null;
+        if (!player || !player.animator || EditorUtility.IsPersistent(player) || EditorApplication.isPlaying)
+        {
+            Debug.LogWarning("Select the player instance in your scene, outside Play mode.");
+            return;
+        }
+        ConnectPrompt(player);
+        ConnectScenePlayer(player);
+        if (player.groundMask.value == 0)
+        {
+            Undo.RecordObject(player, "Set player ground layer");
+            player.groundMask = LayerMask.GetMask("Ground");
+            PrefabUtility.RecordPrefabInstancePropertyModifications(player);
+            Debug.Log("Player Ground Mask now uses Ground. Set your floor, platform and ramps to the Ground layer too.", player);
+        }
+        EditorSceneManager.MarkSceneDirty(player.gameObject.scene);
+        var source = player.animator.runtimeAnimatorController as AnimatorController;
+        if (!source)
+        {
+            Debug.LogWarning("The player needs a regular Animator Controller. Keep any custom animation overrides and ask the team to add the Storm Engine Push layer manually.", player);
+            return;
+        }
+        foreach (var layer in source.layers)
+            if (layer.name == "Storm Engine Push")
+            {
+                Debug.Log("This player's Animator already has the Storm Engine Push layer.", player);
+                return;
+            }
+        string path = AssetDatabase.GenerateUniqueAssetPath("Assets/Animators/StormEngine/PlayerStormEngine.controller");
+        if (!AssetDatabase.CopyAsset(AssetDatabase.GetAssetPath(source), path)) return;
+        var copy = AssetDatabase.LoadAssetAtPath<AnimatorController>(path);
+        AddPushLayer(copy);
+        Undo.RecordObject(player.animator, "Prepare Storm Engine animation");
+        player.animator.runtimeAnimatorController = copy;
+        PrefabUtility.RecordPrefabInstancePropertyModifications(player.animator);
+        EditorSceneManager.MarkSceneDirty(player.gameObject.scene);
+        AssetDatabase.SaveAssets();
+        Debug.Log("Added pushing to a copy of this player's own controller. Original animation asset and player prefab are unchanged. Save your scene.", player);
+    }
+
+    static void ConnectPrompt(PlayerMovement player)
+    {
+        var shared = player.GetComponent<InteractionController>();
+        if (!shared)
+        {
+            Debug.LogWarning("This scene player needs the team's InteractionController.", player);
+            return;
+        }
+        var settings = new SerializedObject(shared);
+        var ui = settings.FindProperty("_interactionUI");
+        if (ui.objectReferenceValue && !EditorUtility.IsPersistent(ui.objectReferenceValue)) return;
+        foreach (var healthUI in UnityEngine.Object.FindObjectsByType<PlayerHealthUI>())
+        {
+            if (healthUI.playerHealth != player.GetComponent<Health>()) continue;
+            var canvas = healthUI.GetComponent<Canvas>();
+            if (!canvas) continue;
+            var prompt = canvas.transform.Find("InteractionPrompt");
+            if (!prompt) prompt = canvas.transform.Find("InteractionUI");
+            if (!prompt)
+            {
+                var added = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(SharedPrompt), canvas.transform);
+                prompt = added.transform;
+                Undo.RegisterCreatedObjectUndo(added, "Add interaction prompt");
+            }
+            prompt.gameObject.SetActive(true);
+            Undo.RecordObject(shared, "Connect scene interaction prompt");
+            ui.objectReferenceValue = prompt.gameObject;
+            settings.ApplyModifiedProperties();
+            PrefabUtility.RecordPrefabInstancePropertyModifications(shared);
+            return;
+        }
+        Debug.LogWarning("Assign the visible prompt under your health Canvas to the scene player's Interaction UI field.", player);
+    }
+
+    // Editor-only assignment: the saved scene has direct references at runtime.
+    public static void ConnectScenePlayer(PlayerMovement player)
+    {
+        var core = UnityEngine.Object.FindAnyObjectByType<StormEngineCore>();
+        if (!core) return;
+        var engine = player.animator.GetComponent<StormEngine>();
+        if (!engine) engine = Undo.AddComponent<StormEngine>(player.animator.gameObject);
+        engine.movement = player;
+        engine.animator = player.animator;
+        engine.combat = player.GetComponent<PlayerAttack>();
+        engine.health = player.GetComponent<Health>();
+        engine.capsule = player.GetComponent<CharacterController>();
+        engine.interactor = player.GetComponent<InteractionController>();
+        foreach (var look in UnityEngine.Object.FindObjectsByType<MouseMovement>())
+            if (look.playerBody == player.transform) engine.look = look;
+        engine.core = core;
+        var root = core.transform;
+        while (root.parent && root.name != "StormEngine") root = root.parent;
+        engine.timingPanel = Child(root, "Timing Minigame").gameObject;
+        engine.pointer = Child(root, "Pointer").GetComponent<RectTransform>();
+        engine.targetZone = Child(root, "Target Zone").GetComponent<Image>();
+        engine.progressText = Child(root, "Progress").GetComponent<TMP_Text>();
+        engine.feedback = Child(root, "Instructions").GetComponent<TMP_Text>();
+        foreach (var crystal in core.crystals)
+        {
+            var shooter = crystal.GetComponent<StormCrystalShooter>();
+            shooter.core = core;
+            shooter.source = root;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(shooter);
+        }
+        EditorUtility.SetDirty(engine);
+        EditorSceneManager.MarkSceneDirty(player.gameObject.scene);
+    }
+
 }

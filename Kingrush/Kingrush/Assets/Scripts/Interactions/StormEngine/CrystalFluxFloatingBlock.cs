@@ -1,39 +1,42 @@
 using UnityEngine;
 
-namespace GlowKeeper
+public class CrystalFluxFloatingBlock : MonoBehaviour
 {
-    [DisallowMultipleComponent]
-    [AddComponentMenu("GlowKeeper/Puzzles/Crystal Flux Floating Block")]
-    public sealed class CrystalFluxFloatingBlock : MonoBehaviour
+    // Maximum floating distance above or below the original position.
+    public float amplitude = 0.045f;
+
+    // Number of floating cycles per second.
+    public float frequency = 0.25f;
+
+    // Allows each block to float at a different phase.
+    public float phaseDegrees;
+
+    private Vector3 restPosition;
+    private float startTime;
+
+    // Save the original position when floating begins.
+    void OnEnable()
     {
-        [Tooltip("Maximum distance above and below the resting position, in parent-space units.")]
-        [Min(0f)] public float amplitude = 0.045f;
+        restPosition = transform.localPosition;
+        startTime = Time.time;
+    }
 
-        [Tooltip("Complete up-and-down cycles per second.")]
-        [Min(0f)] public float frequency = 0.25f;
+    // Move the block smoothly up and down.
+    void LateUpdate()
+    {
+        float elapsedTime = Time.time - startTime;
 
-        [Tooltip("Offsets this block's motion so the blocks can float independently.")]
-        [Range(0f, 360f)] public float phaseDegrees;
+        float angle = elapsedTime * frequency * 2f * Mathf.PI;
+        angle += phaseDegrees * Mathf.Deg2Rad;
 
-        private Vector3 restPosition;
-        private float startTime;
+        float height = Mathf.Sin(angle) * amplitude;
 
-        private void OnEnable()
-        {
-            restPosition = transform.localPosition;
-            startTime = Time.time;
-        }
+        transform.localPosition = restPosition + Vector3.up * height;
+    }
 
-        private void LateUpdate()
-        {
-            float phase = (Time.time - startTime) * frequency * Mathf.PI * 2f
-                + phaseDegrees * Mathf.Deg2Rad;
-            transform.localPosition = restPosition + Vector3.up * (Mathf.Sin(phase) * amplitude);
-        }
-
-        private void OnDisable()
-        {
-            transform.localPosition = restPosition;
-        }
+    // Return the block to its original position when disabled.
+    void OnDisable()
+    {
+        transform.localPosition = restPosition;
     }
 }

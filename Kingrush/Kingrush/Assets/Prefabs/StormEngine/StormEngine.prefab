@@ -2909,7 +2909,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8797483544864982290}
-  - component: {fileID: 8472970700715470119}
   m_Layer: 3
   m_Name: StormEngine
   m_TagString: Untagged
@@ -2939,27 +2938,6 @@ Transform:
   - {fileID: 2376739764171993990}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &8472970700715470119
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8907404048880639104}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d41f31dc5bd89d846a420a8c6752012f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::StormEngineInstaller
-  core: {fileID: 806918344685583653}
-  interactionController: {fileID: 9100000, guid: c4e733460c54ba7468d7d00521d19f86, type: 2}
-  progressText: {fileID: 1554964912498173112}
-  feedback: {fileID: 6644914680327558060}
-  timingPanel: {fileID: 2291162476673531438}
-  pointer: {fileID: 4899212739268480742}
-  targetZone: {fileID: 34854403162558940}
-  interactionDistance: 2.7
-  crouchAmount: 0.08
 --- !u!1 &8911640830655240514
 GameObject:
   m_ObjectHideFlags: 0
@@ -3578,6 +3556,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StormCrystalShooter
   crystal: {fileID: 245157525369657417}
+  source: {fileID: 8797483544864982290}
+  core: {fileID: 806918344685583653}
   crystalBody: {fileID: 3007840883855716555}
   chargedMaterial: {fileID: 2100000, guid: 0c1e8d405c3cb1e40905c175959e8059, type: 2}
   glow: {fileID: 119723167000823400}
@@ -3598,7 +3578,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StormCrystalInteraction
   crystal: {fileID: 245157525369657417}
-  installer: {fileID: 8472970700715470119}
 --- !u!23 &3007840883855716555 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 7861929279821038981, guid: fb582c223e5f9de44b745ae12320c4f8, type: 3}
@@ -3746,54 +3725,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8e572e59c5406674a8e63b091e8bf6a2, type: 3}
---- !u!114 &34854403162558940 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6119673350611433542, guid: 8e572e59c5406674a8e63b091e8bf6a2, type: 3}
-  m_PrefabInstance: {fileID: 6095236820768041370}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
---- !u!114 &1554964912498173112 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4684581171292851490, guid: 8e572e59c5406674a8e63b091e8bf6a2, type: 3}
-  m_PrefabInstance: {fileID: 6095236820768041370}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
---- !u!1 &2291162476673531438 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 5430630565904046004, guid: 8e572e59c5406674a8e63b091e8bf6a2, type: 3}
-  m_PrefabInstance: {fileID: 6095236820768041370}
-  m_PrefabAsset: {fileID: 0}
---- !u!224 &4899212739268480742 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 1687479453387073404, guid: 8e572e59c5406674a8e63b091e8bf6a2, type: 3}
-  m_PrefabInstance: {fileID: 6095236820768041370}
-  m_PrefabAsset: {fileID: 0}
 --- !u!224 &5940992773254611238 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 496527267971967164, guid: 8e572e59c5406674a8e63b091e8bf6a2, type: 3}
   m_PrefabInstance: {fileID: 6095236820768041370}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &6644914680327558060 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 622019197935909430, guid: 8e572e59c5406674a8e63b091e8bf6a2, type: 3}
-  m_PrefabInstance: {fileID: 6095236820768041370}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1001 &6435437121816860977
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3947,6 +3883,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StormCrystalShooter
   crystal: {fileID: 7427961639794423259}
+  source: {fileID: 8797483544864982290}
+  core: {fileID: 806918344685583653}
   crystalBody: {fileID: 3770758573860609204}
   chargedMaterial: {fileID: 2100000, guid: 0c1e8d405c3cb1e40905c175959e8059, type: 2}
   glow: {fileID: 1142208669549059425}
@@ -3967,7 +3905,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StormCrystalInteraction
   crystal: {fileID: 7427961639794423259}
-  installer: {fileID: 8472970700715470119}
 --- !u!23 &3770758573860609204 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 7861929279821038981, guid: fb582c223e5f9de44b745ae12320c4f8, type: 3}
@@ -4131,6 +4068,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StormCrystalShooter
   crystal: {fileID: 1560109215786479172}
+  source: {fileID: 8797483544864982290}
+  core: {fileID: 806918344685583653}
   crystalBody: {fileID: 4026896259419208740}
   chargedMaterial: {fileID: 2100000, guid: 0c1e8d405c3cb1e40905c175959e8059, type: 2}
   glow: {fileID: 3699980147223647362}
@@ -4151,7 +4090,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StormCrystalInteraction
   crystal: {fileID: 1560109215786479172}
-  installer: {fileID: 8472970700715470119}
 --- !u!23 &4026896259419208740 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 7861929279821038981, guid: fb582c223e5f9de44b745ae12320c4f8, type: 3}

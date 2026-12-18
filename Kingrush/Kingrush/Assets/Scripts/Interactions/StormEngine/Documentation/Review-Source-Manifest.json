@@ -1,0 +1,265 @@
+{
+  "created": "2026-12-19T00:23:38.707418",
+  "scripts": {
+    "Assets/Scripts/Interactions/StormEngine/StormCrystalInteraction.cs": {
+      "lines": 36,
+      "sha256": "6765ecff40bf4fca587899737dd808be971e8c281d39d72fe64cecc9fb37b3f8",
+      "bytes": 1121
+    },
+    "Assets/Scripts/Interactions/StormEngine/StormEngine.cs": {
+      "lines": 380,
+      "sha256": "bb54e239b9d06206d4e61f957ac7e2b145f113c438696cd3f42e94fe29c9822e",
+      "bytes": 10926
+    },
+    "Assets/Scripts/Interactions/StormEngine/StormCrystal.cs": {
+      "lines": 70,
+      "sha256": "ebd7dd077619175d7e63c3d55cc34c30c95c8ff76b1650a4201545ce823340b2",
+      "bytes": 1911
+    },
+    "Assets/Scripts/Interactions/StormEngine/StormCrystalShooter.cs": {
+      "lines": 104,
+      "sha256": "4f001a773b4eaa277f57429d978fa2cee2f44cfa82652d62fd158ca4caa2b4b6",
+      "bytes": 2750
+    },
+    "Assets/Scripts/Interactions/StormEngine/StormElectricBall.cs": {
+      "lines": 74,
+      "sha256": "dfeaca3da2603e1b34414a9cf611086b0c2d38ebbda004db905217329ba9c14b",
+      "bytes": 2289
+    },
+    "Assets/Scripts/Interactions/StormEngine/StormEngineCore.cs": {
+      "lines": 209,
+      "sha256": "11d828c6c1618996c1d96f1784dba35d4e32ec0bed0a29ab17900dee9664b14a",
+      "bytes": 5731
+    },
+    "Assets/Scripts/Interactions/StormEngine/CrystalFluxFloatingBlock.cs": {
+      "lines": 42,
+      "sha256": "04090f42c0e287536213fe573bda8424f8f9251c7caabb11baa3233fd9fd47e9",
+      "bytes": 1140
+    },
+    "Assets/Scripts/Interactions/StormEngine/StormEngineDemoEnemy.cs": {
+      "lines": 54,
+      "sha256": "cf66d832d514368f0b17b1d9f011bbc57538f54e6f82a0d0658496b1977f16ab",
+      "bytes": 1553
+    },
+    "Assets/Scripts/Interactions/StormEngine/Editor/StormEngineTransferSetup.cs": {
+      "lines": 170,
+      "sha256": "3dca3361beaf0b5110eb7b01d65d5c8fdf64c393bf06218325c6a69787c5b91d",
+      "bytes": 8697
+    },
+    "Assets/Scripts/Interactions/StormEngine/Editor/StormEngineTransferSmokeTest.cs": {
+      "lines": 239,
+      "sha256": "c0b9d66d6f23ac5fd4140df3a6e6c9f516561f9d1edb2ce941f62d0a42610fa1",
+      "bytes": 12291
+    },
+    "Assets/Scripts/Interfaces/IInteractable.cs": {
+      "lines": 6,
+      "sha256": "b10074eb948f9c1a37b9eeda06d39c2800b9637688d166eeadfcced8a0a7d643",
+      "bytes": 168
+    },
+    "Assets/Scripts/Player/InteractionController.cs": {
+      "lines": 86,
+      "sha256": "118ad5b799e98304899a851eca317e320a85c7c8c7baa94600551682885ce5da",
+      "bytes": 2710
+    },
+    "Assets/Scripts/Player/PlayerMovement.cs": {
+      "lines": 82,
+      "sha256": "8facab9c585c56f62215d4fd004b0c8397a5e3770d3e22f7a4006d7070b93c1a",
+      "bytes": 2136
+    },
+    "Assets/Scripts/Player/PlayerAttack.cs": {
+      "lines": 80,
+      "sha256": "295fcb8982d68c216a253ca0beffe8ed3e81c45cca5605da3b357dc49211a11c",
+      "bytes": 1740
+    },
+    "Assets/Scripts/Player/MouseMovement.cs": {
+      "lines": 57,
+      "sha256": "0f8713e5ccffddbef2c5c8dacd5dba81825a3c75785bef8b8d44a1927ba3365e",
+      "bytes": 1409
+    },
+    "Assets/Scripts/Player/CameraMovement.cs": {
+      "lines": 21,
+      "sha256": "a0e84a8a5a4a2a22c5b641907b61a31c5293a97e4692fc2851903f6463a09214",
+      "bytes": 457
+    },
+    "Assets/Scripts/Player/PlayerHealthUI.cs": {
+      "lines": 29,
+      "sha256": "3bd632a323e0918d442e5a5d2970d5cc2feee27dadb6cdda21fa9d1189469c91",
+      "bytes": 707
+    },
+    "Assets/Scripts/Generell/Health.cs": {
+      "lines": 40,
+      "sha256": "abf0d9b776954c0e031c66e71fcecdbe3d2ae3c439a8388500abefed77f934ce",
+      "bytes": 1025
+    },
+    "Assets/Scripts/Interfaces/IDamageable.cs": {
+      "lines": 5,
+      "sha256": "d2003dd5ad6ffb7fb06c041e29519c4ef8d777d1b31273f28c5b58edc36516ef",
+      "bytes": 102
+    },
+    "Assets/Scripts/Player/SwordHitBox.cs": {
+      "lines": 27,
+      "sha256": "09cc127fd84a2d3d69214b1ecb704d59dac8538a6a51017fd6aa7a5a2c7bb699",
+      "bytes": 761
+    },
+    "Assets/Scripts/Tower/TowerPlacementSlot.cs": {
+      "lines": 72,
+      "sha256": "94e0c3dfa737168fef56572b0a5ae68ab1b0c267ea2e55cb695c0d846008df67",
+      "bytes": 2021
+    },
+    "Assets/InputSystem/InputSystem_Actions.cs": {
+      "lines": 1897,
+      "sha256": "183e36908abfc466534c0d45f1743048233d81a85f7213c39302ee35c2175d0a",
+      "bytes": 90393
+    }
+  },
+  "assets": [
+    "Assets/Scripts/Interactions/StormEngine/CrystalFluxFloatingBlock.cs",
+    "Assets/Scripts/Interactions/StormEngine/Documentation/Asset-transfer-map.json",
+    "Assets/Scripts/Interactions/StormEngine/Documentation/OriginalSource/AxeWarriorAnimator.controller.txt",
+    "Assets/Scripts/Interactions/StormEngine/Documentation/OriginalSource/ConnectStormRearAccess.cs.txt",
+    "Assets/Scripts/Interactions/StormEngine/Documentation/OriginalSource/CrystalFluxFloatingBlock.cs.txt",
+    "Assets/Scripts/Interactions/StormEngine/Documentation/OriginalSource/EnemyController.cs.txt",
+    "Assets/Scripts/Interactions/StormEngine/Documentation/OriginalSource/EnlargeStormModelsInPlace.cs.txt",
+    "Assets/Scripts/Interactions/StormEngine/Documentation/OriginalSource/FitStormRearPoses.cs.txt",
+    "Assets/Scripts/Interactions/StormEngine/Documentation/OriginalSource/PlayerFight.cs.txt",
+    "Assets/Scripts/Interactions/StormEngine/Documentation/OriginalSource/PlayerSwordPuzzle.cs.txt",
+    "Assets/Scripts/Interactions/StormEngine/Documentation/OriginalSource/SetupStormCrystalShots.cs.txt",
+    "Assets/Scripts/Interactions/StormEngine/Documentation/OriginalSource/SetupStormEngine.cs.txt",
+    "Assets/Scripts/Interactions/StormEngine/Documentation/OriginalSource/StormCrystal.cs.txt",
+    "Assets/Scripts/Interactions/StormEngine/Documentation/OriginalSource/StormCrystalShooter.cs.txt",
+    "Assets/Scripts/Interactions/StormEngine/Documentation/OriginalSource/StormElectricBall.cs.txt",
+    "Assets/Scripts/Interactions/StormEngine/Documentation/OriginalSource/StormEngine.cs.txt",
+    "Assets/Scripts/Interactions/StormEngine/Documentation/OriginalSource/StormEngineCore.cs.txt",
+    "Assets/Scripts/Interactions/StormEngine/Documentation/OriginalSource/ThirdPersonAvatarController.cs.txt",
+    "Assets/Scripts/Interactions/StormEngine/Documentation/OriginalSource/ThirdPersonCamera.cs.txt",
+    "Assets/Scripts/Interactions/StormEngine/Documentation/OriginalSource/WarriorFootPlacement.cs.txt",
+    "Assets/Scripts/Interactions/StormEngine/Documentation/README.md",
+    "Assets/Scripts/Interactions/StormEngine/Documentation/Storm-Engine-Annotated-Code.pdf",
+    "Assets/Scripts/Interactions/StormEngine/Documentation/Storm-Engine-Code-Explained-Step-by-Step.pdf",
+    "Assets/Scripts/Interactions/StormEngine/Documentation/Storm-Engine-Gameplay-Questions-and-Code-Answers.pdf",
+    "Assets/Scripts/Interactions/StormEngine/Documentation/Storm-Engine-Simple-Technical-Guide.pdf",
+    "Assets/Scripts/Interactions/StormEngine/Documentation/Validation.txt",
+    "Assets/Scripts/Interactions/StormEngine/Editor/StormEngineTransferSetup.cs",
+    "Assets/Scripts/Interactions/StormEngine/Editor/StormEngineTransferSmokeTest.cs",
+    "Assets/Scripts/Interactions/StormEngine/StormCrystal.cs",
+    "Assets/Scripts/Interactions/StormEngine/StormCrystalInteraction.cs",
+    "Assets/Scripts/Interactions/StormEngine/StormCrystalShooter.cs",
+    "Assets/Scripts/Interactions/StormEngine/StormElectricBall.cs",
+    "Assets/Scripts/Interactions/StormEngine/StormEngine.cs",
+    "Assets/Scripts/Interactions/StormEngine/StormEngineCore.cs",
+    "Assets/Scripts/Interactions/StormEngine/StormEngineDemoEnemy.cs",
+    "Assets/Prefabs/StormEngine/Azure.prefab",
+    "Assets/Prefabs/StormEngine/ElectricBall.prefab",
+    "Assets/Prefabs/StormEngine/Emerald.prefab",
+    "Assets/Prefabs/StormEngine/Nexus.prefab",
+    "Assets/Prefabs/StormEngine/StormEngine.prefab",
+    "Assets/Prefabs/StormEngine/UI/StormEngineHUD.prefab",
+    "Assets/Animators/StormEngine/Clips/PushLoop.fbx",
+    "Assets/Animators/StormEngine/Clips/PushSequence.fbx",
+    "Assets/Animators/StormEngine/KingrushStormEngine.controller",
+    "Assets/ImportedAssets/StormEngine/Dependencies/GlowKeeper/Puzzle/Mission/EB Garamond SDF.asset",
+    "Assets/ImportedAssets/StormEngine/Dependencies/KE Statues - Lite/Materials/URP/Stylized/Concrete/Concrete_Stylized_Statue_1.mat",
+    "Assets/ImportedAssets/StormEngine/Dependencies/KE Statues - Lite/Textures/Stylized/Concrete/Statues_02 - Default_AlbedoTransparency.png",
+    "Assets/ImportedAssets/StormEngine/Dependencies/KE Statues - Lite/Textures/Stylized/Concrete/Statues_02 - Default_MetallicSmoothness.png",
+    "Assets/ImportedAssets/StormEngine/Dependencies/KE Statues - Lite/Textures/Stylized/Concrete/Statues_02 - Default_Normal.png",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Fonts/LiberationSans - OFL.txt",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Fonts/LiberationSans.ttf",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Drop Shadow.mat",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Fallback.asset",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Resources/LineBreaking Following Characters.txt",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Resources/LineBreaking Leading Characters.txt",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Resources/Style Sheets/Default Style Sheet.asset",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Resources/TMP Settings.asset",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Shaders/SDFFunctions.hlsl",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Shaders/TMP_Bitmap-Custom-Atlas.shader",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Shaders/TMP_Bitmap-Mobile.shader",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Shaders/TMP_Bitmap.shader",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Shaders/TMP_SDF Overlay.shader",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Shaders/TMP_SDF SpaceWarp.shader",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Shaders/TMP_SDF SSD SpaceWarp.shader",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Shaders/TMP_SDF SSD.shader",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Shaders/TMP_SDF-HDRP LIT.shadergraph",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Shaders/TMP_SDF-HDRP UNLIT.shadergraph",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Shaders/TMP_SDF-Mobile Masking.shader",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Shaders/TMP_SDF-Mobile Overlay.shader",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Shaders/TMP_SDF-Mobile SpaceWarp.shader",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Shaders/TMP_SDF-Mobile SSD SpaceWarp.shader",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Shaders/TMP_SDF-Mobile SSD.shader",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Shaders/TMP_SDF-Mobile-2-Pass.shader",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Shaders/TMP_SDF-Surface-Mobile.shader",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Shaders/TMP_SDF-Surface.shader",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Shaders/TMP_SDF-URP Lit.shadergraph",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Shaders/TMP_SDF-URP Unlit.shadergraph",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Shaders/TMP_SDF.shader",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Shaders/TMP_Sprite.shader",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Shaders/TMPro.cginc",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Shaders/TMPro_Mobile.cginc",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Shaders/TMPro_Properties.cginc",
+    "Assets/ImportedAssets/StormEngine/Dependencies/TextMesh Pro/Shaders/TMPro_Surface.cginc",
+    "Assets/ImportedAssets/StormEngine/Effects/CyanEnergy.mat",
+    "Assets/ImportedAssets/StormEngine/Effects/ElectricBall.mat",
+    "Assets/ImportedAssets/StormEngine/Materials/AccessRamp.mat",
+    "Assets/ImportedAssets/StormEngine/Materials/Azure Bright.mat",
+    "Assets/ImportedAssets/StormEngine/Materials/Azure Charged.mat",
+    "Assets/ImportedAssets/StormEngine/Materials/Emerald Bright.mat",
+    "Assets/ImportedAssets/StormEngine/Materials/Emerald Charged.mat",
+    "Assets/ImportedAssets/StormEngine/Materials/Nexus Bright.mat",
+    "Assets/ImportedAssets/StormEngine/Materials/Nexus Charged.mat",
+    "Assets/ImportedAssets/StormEngine/Models/Movable/Emerald.fbx",
+    "Assets/ImportedAssets/StormEngine/Models/Stationary/Azure.fbx",
+    "Assets/ImportedAssets/StormEngine/Models/Stationary/AzureBody.asset",
+    "Assets/ImportedAssets/StormEngine/Models/Stationary/Fragment01.asset",
+    "Assets/ImportedAssets/StormEngine/Models/Stationary/Fragment02.asset",
+    "Assets/ImportedAssets/StormEngine/Models/Stationary/Fragment03.asset",
+    "Assets/ImportedAssets/StormEngine/Models/Stationary/Fragment04.asset",
+    "Assets/ImportedAssets/StormEngine/Models/Stationary/Fragment05.asset",
+    "Assets/ImportedAssets/StormEngine/Models/Stationary/Fragment06.asset",
+    "Assets/ImportedAssets/StormEngine/Models/Stationary/Fragment07.asset",
+    "Assets/ImportedAssets/StormEngine/Models/Stationary/Fragment08.asset",
+    "Assets/ImportedAssets/StormEngine/Models/Stationary/Fragment09.asset",
+    "Assets/ImportedAssets/StormEngine/Models/Stationary/Fragment10.asset",
+    "Assets/ImportedAssets/StormEngine/Models/Stationary/Nexus.fbx",
+    "Assets/ImportedAssets/StormEngine/Navigation/AccessRamp_01.asset",
+    "Assets/ImportedAssets/StormEngine/Navigation/AccessRamp_01_Compact.asset",
+    "Assets/ImportedAssets/StormEngine/Navigation/AccessRamp_02.asset",
+    "Assets/ImportedAssets/StormEngine/Navigation/AccessRamp_02_Compact.asset",
+    "Assets/ImportedAssets/StormEngine/Navigation/AccessRamp_03.asset",
+    "Assets/ImportedAssets/StormEngine/Navigation/AccessRamp_03_Compact.asset",
+    "Assets/ImportedAssets/StormEngine/Navigation/Demo/StormEngineDemoNavMesh.asset",
+    "Assets/ImportedAssets/StormEngine/Textures/Azure/Azure_BaseColor.png",
+    "Assets/ImportedAssets/StormEngine/Textures/Azure/Azure_Normal.png",
+    "Assets/ImportedAssets/StormEngine/Textures/Emerald/Emerald_BaseColor.png",
+    "Assets/ImportedAssets/StormEngine/Textures/Emerald/Emerald_Metallic.png",
+    "Assets/ImportedAssets/StormEngine/Textures/Emerald/Emerald_MetallicRoughness.png",
+    "Assets/ImportedAssets/StormEngine/Textures/Emerald/Emerald_MetallicSmoothness.png",
+    "Assets/ImportedAssets/StormEngine/Textures/Emerald/Emerald_Normal.png",
+    "Assets/ImportedAssets/StormEngine/Textures/Emerald/Emerald_Roughness.png",
+    "Assets/ImportedAssets/StormEngine/Textures/Nexus/Nexus_BaseColor.png",
+    "Assets/ImportedAssets/StormEngine/Textures/Nexus/Nexus_Metallic.png",
+    "Assets/ImportedAssets/StormEngine/Textures/Nexus/Nexus_MetallicRoughness.png",
+    "Assets/ImportedAssets/StormEngine/Textures/Nexus/Nexus_MetallicSmoothness.png",
+    "Assets/ImportedAssets/StormEngine/Textures/Nexus/Nexus_Normal.png",
+    "Assets/ImportedAssets/StormEngine/Textures/Nexus/Nexus_Roughness.png",
+    "Assets/ImportedAssets/StormEngine/UI/DialRing.png",
+    "Assets/Scenes/StormEngine/StormEngineDemo.unity"
+  ],
+  "checklist": [
+    "Ground layer exists; the scene player's Ground Mask includes it.",
+    "Runtime ground sphere detects the platform; Animator receives IsGrounded = true.",
+    "One shared InteractionController and a visible scene prompt reference.",
+    "General prompt shares the health Canvas; puzzle timing UI stays separate.",
+    "Actual shared E starts the crystal; all nine timed pushes complete.",
+    "Misses keep progress; cancellation and completion restore controls.",
+    "Enemy tags acquire targets; Ally, Player and untagged objects are excluded.",
+    "Tagged parent health works with child colliders; pulse avoids duplicate hits.",
+    "Guided balls damage enemies; untargeted balls continue straight.",
+    "All three finished crystals activate the central mechanism.",
+    "No runtime installer or StormEngineTarget marker remains.",
+    "Direct player/core/UI references and push animation layer are assigned.",
+    "No missing scripts in the saved demo; latest source compiles.",
+    "Your simplified runtime code and the mechanism layout are preserved."
+  ]
+}

@@ -1,21 +1,54 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-// A simple enemy for the optional demonstration scene; no shared enemy/player files change.
-[RequireComponent(typeof(NavMeshAgent), typeof(Health), typeof(StormEngineTarget))]
+// Temporary enemy for testing the Storm Engine.
+[RequireComponent(typeof(NavMeshAgent), typeof(Health))]
 public class StormEngineDemoEnemy : MonoBehaviour
 {
+    // Enemy components.
     private NavMeshAgent agent;
-    private PlayerMovement player;
     private Health health;
-    private float nextAttack;
-    void Start() { agent = GetComponent<NavMeshAgent>(); health = GetComponent<Health>(); player = FindAnyObjectByType<PlayerMovement>(); }
-    void Update() {
-        if (!player || !health.IsAlive || !agent.isOnNavMesh) return;
+
+    // Player references.
+    private PlayerMovement player;
+    private Health playerHealth;
+
+    // Attack timing.
+    private float nextAttackTime;
+
+    // Get the required components and locate the player.
+    void Start()
+    {
+        agent = GetComponent<NavMeshAgent>();
+        health = GetComponent<Health>();
+
+        player = FindAnyObjectByType<PlayerMovement>();
+
+        if (player != null)
+            playerHealth = player.GetComponent<Health>();
+    }
+
+    // Follow and attack the player.
+    void Update()
+    {
+        // Stop if the player is missing or the enemy is dead.
+        if (player == null || !health.IsAlive || !agent.isOnNavMesh)
+            return;
+
+        // Move towards the player.
         agent.SetDestination(player.transform.position);
-        if (Vector3.Distance(transform.position, player.transform.position) > 2.5f || Time.time < nextAttack) return;
-        var hp = player.GetComponent<Health>();
-        if (hp) hp.TakeDamage(1);
-        nextAttack = Time.time + 2f;
+
+        // Calculate the distance to the player.
+        float distance = Vector3.Distance(
+            transform.position, player.transform.position);
+
+        // Attack when close enough and the cooldown has finished.
+        if (distance <= 2.5f && Time.time >= nextAttackTime)
+        {
+            if (playerHealth != null)
+                playerHealth.TakeDamage(1);
+
+            nextAttackTime = Time.time + 2f;
+        }
     }
 }

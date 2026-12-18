@@ -1,0 +1,232 @@
+MEETING REQUIREMENT AUDIT
+PASS Ground layer exists
+PASS Scene player's Ground Mask includes Ground
+PASS Demo floor collider is on Ground
+PASS Direct StormEngine component is on player's Animator object
+PASS All direct mechanism/UI references assigned
+PASS One shared interaction controller on the player
+PASS Shared prompt references the visible scene instance
+PASS General prompt shares the health Canvas
+PASS Puzzle timing UI stays separate from general UI
+PASS Prepared push Animator layer exists
+PASS Installer and enemy marker scripts removed
+PASS No missing script: Storm Engine walkable geometry
+PASS No missing script: StormEngine
+PASS No missing script: StationaryObjects
+PASS No missing script: CentralPillar
+PASS No missing script: Azure
+PASS No missing script: Platform
+PASS No missing script: Nexus
+PASS No missing script: MovableObjects
+PASS No missing script: Crystal_01
+PASS No missing script: Emerald
+PASS No missing script: LeftHand
+PASS No missing script: RightHand
+PASS No missing script: ShootPoint
+PASS No missing script: CrystalGlow
+PASS No missing script: Crystal_02
+PASS No missing script: Emerald
+PASS No missing script: LeftHand
+PASS No missing script: RightHand
+PASS No missing script: ShootPoint
+PASS No missing script: CrystalGlow
+PASS No missing script: Crystal_03
+PASS No missing script: Emerald
+PASS No missing script: LeftHand
+PASS No missing script: RightHand
+PASS No missing script: ShootPoint
+PASS No missing script: CrystalGlow
+PASS No missing script: MovementTargets
+PASS No missing script: Target_01
+PASS No missing script: Target_02
+PASS No missing script: Target_03
+PASS No missing script: PlayerPositions
+PASS No missing script: PushPosition_01
+PASS No missing script: PushPosition_02
+PASS No missing script: PushPosition_03
+PASS No missing script: ReleasePosition_01
+PASS No missing script: ReleasePosition_02
+PASS No missing script: ReleasePosition_03
+PASS No missing script: RearAccess_Crystal_02
+PASS No missing script: Effects
+PASS No missing script: CentralFragments
+PASS No missing script: Fragment_01
+PASS No missing script: Fragment_02
+PASS No missing script: Fragment_03
+PASS No missing script: Fragment_04
+PASS No missing script: Fragment_05
+PASS No missing script: Fragment_06
+PASS No missing script: Fragment_07
+PASS No missing script: Fragment_08
+PASS No missing script: Fragment_09
+PASS No missing script: Fragment_10
+PASS No missing script: CoreGlow
+PASS No missing script: EnergyBeam
+PASS No missing script: Shockwave
+PASS No missing script: UI
+PASS No missing script: Storm Engine HUD
+PASS No missing script: Timing Minigame
+PASS No missing script: Title
+PASS No missing script: Dial
+PASS No missing script: Dial Background
+PASS No missing script: Target Zone
+PASS No missing script: Pointer
+PASS No missing script: Progress
+PASS No missing script: Instructions
+PASS No missing script: AccessRamps
+PASS No missing script: AccessRamp_01
+PASS No missing script: AccessRamp_02
+PASS No missing script: AccessRamp_03
+PASS No missing script: Demo Ground
+PASS No missing script: PlayerCharacter
+PASS No missing script: CameraPosition
+PASS No missing script: SwordHitBox
+PASS No missing script: MESH_GRP
+PASS No missing script: Knight_GEO_GRP
+PASS No missing script: Body_GEO
+PASS No missing script: Head_GEO
+PASS No missing script: Tassets_GEO
+PASS No missing script: RIG_GRP
+PASS No missing script: Hips
+PASS No missing script: LeftUpLeg
+PASS No missing script: LeftLeg
+PASS No missing script: LeftFoot
+PASS No missing script: LeftToeBase
+PASS No missing script: RightUpLeg
+PASS No missing script: RightLeg
+PASS No missing script: RightFoot
+PASS No missing script: RightToeBase
+PASS No missing script: Spine
+PASS No missing script: Spine1
+PASS No missing script: Spine2
+PASS No missing script: LeftShoulder
+PASS No missing script: LeftArm
+PASS No missing script: LeftForeArm
+PASS No missing script: LeftHand
+PASS No missing script: LeftHandIndex1
+PASS No missing script: LeftHandIndex2
+PASS No missing script: LeftHandIndex3
+PASS No missing script: LeftHandIndex4
+PASS No missing script: LeftHandMiddle1
+PASS No missing script: LeftHandMiddle2
+PASS No missing script: LeftHandMiddle3
+PASS No missing script: LeftHandMiddle4
+PASS No missing script: LeftHandPinky1
+PASS No missing script: LeftHandPinky2
+PASS No missing script: LeftHandPinky3
+PASS No missing script: LeftHandPinky4
+PASS No missing script: LeftHandRing1
+PASS No missing script: LeftHandRing2
+PASS No missing script: LeftHandRing3
+PASS No missing script: LeftHandRing4
+PASS No missing script: LeftHandThumb1
+PASS No missing script: LeftHandThumb2
+PASS No missing script: LeftHandThumb3
+PASS No missing script: LeftHandThumb4
+PASS No missing script: Neck
+PASS No missing script: Head
+PASS No missing script: HeadTop_End
+PASS No missing script: RightShoulder
+PASS No missing script: RightArm
+PASS No missing script: RightForeArm
+PASS No missing script: RightHand
+PASS No missing script: Sword
+PASS No missing script: RightHandIndex1
+PASS No missing script: RightHandIndex2
+PASS No missing script: RightHandIndex3
+PASS No missing script: RightHandIndex4
+PASS No missing script: RightHandMiddle1
+PASS No missing script: RightHandMiddle2
+PASS No missing script: RightHandMiddle3
+PASS No missing script: RightHandMiddle4
+PASS No missing script: RightHandPinky1
+PASS No missing script: RightHandPinky2
+PASS No missing script: RightHandPinky3
+PASS No missing script: RightHandPinky4
+PASS No missing script: RightHandRing1
+PASS No missing script: RightHandRing2
+PASS No missing script: RightHandRing3
+PASS No missing script: RightHandRing4
+PASS No missing script: RightHandThumb1
+PASS No missing script: RightHandThumb2
+PASS No missing script: RightHandThumb3
+PASS No missing script: RightHandThumb4
+PASS No missing script: WeaponSocket_R
+PASS No missing script: TassetsBackL1
+PASS No missing script: TassetsBackL2
+PASS No missing script: TassetsBackL3
+PASS No missing script: TassetsBackR1
+PASS No missing script: TassetsBackR2
+PASS No missing script: TassetsBackR3
+PASS No missing script: TassetsFront1
+PASS No missing script: TassetsFront2
+PASS No missing script: TassetsFront3
+PASS No missing script: Ground
+PASS No missing script: Canvas
+PASS No missing script: PlayerHealthBar
+PASS No missing script: Background
+PASS No missing script: Fill Area
+PASS No missing script: Fill
+PASS No missing script: InteractionPrompt
+PASS No missing script: CameraHolder
+PASS No missing script: PlayerCamera
+PASS No missing script: Demo Sun
+PASS No missing script: Demo Enemy 1
+PASS No missing script: Demo Enemy 2
+PASS No missing script: Demo Enemy 3
+PASS Runtime ground sphere detects supporting platform
+PASS Runtime Animator receives actual grounded state
+
+GAMEPLAY AND TAG TESTS
+RUNNING
+PASS Existing demo player has Health and the prepared push layer
+PASS Actual shared raycast displays the crystal prompt
+PASS Actual E starts Crystal_01 through shared E input
+PASS Timing starts and shared controls pause correctly
+PASS Cancel restores the simplified player's controls
+PASS Actual shared raycast displays the crystal prompt
+PASS Actual E starts Crystal_01 through shared E input
+PASS Timing starts and shared controls pause correctly
+PASS Miss does not advance the crystal
+PASS Timed push accepted for Crystal_01 stage 1
+PASS Timing starts and shared controls pause correctly
+PASS Timed push accepted for Crystal_01 stage 2
+PASS Timing starts and shared controls pause correctly
+PASS Timed push accepted for Crystal_01 stage 3
+PASS Completion restores controls for Crystal_01
+PASS Completed crystal still lights and fires
+PASS Actual shared raycast displays the crystal prompt
+PASS Actual E starts Crystal_02 through shared E input
+PASS Timing starts and shared controls pause correctly
+PASS Timed push accepted for Crystal_02 stage 1
+PASS Timing starts and shared controls pause correctly
+PASS Timed push accepted for Crystal_02 stage 2
+PASS Timing starts and shared controls pause correctly
+PASS Timed push accepted for Crystal_02 stage 3
+PASS Completion restores controls for Crystal_02
+PASS Completed crystal still lights and fires
+PASS Actual shared raycast displays the crystal prompt
+PASS Actual E starts Crystal_03 through shared E input
+PASS Timing starts and shared controls pause correctly
+PASS Timed push accepted for Crystal_03 stage 1
+PASS Timing starts and shared controls pause correctly
+PASS Timed push accepted for Crystal_03 stage 2
+PASS Timing starts and shared controls pause correctly
+PASS Timed push accepted for Crystal_03 stage 3
+PASS Completion restores controls for Crystal_03
+PASS Completed crystal still lights and fires
+PASS Central activation still works after all nine pushes
+PASS Enemy tag and existing IDamageable work with no marker component
+PASS Ally is never a valid target
+PASS Player is never a valid target
+PASS Untagged object is not an enemy
+PASS Two 1.5 hits preserve three total damage
+PASS Shooter acquires tagged enemy without a marker
+PASS Shooter drops allied targets
+PASS Child collider uses tagged parent's damage interface
+PASS Child collider uses tagged parent's damage interface
+PASS Pulse damages an enemy once even with multiple colliders
+PASS Pulse never damages Ally
+PASS Guided electric ball reaches tagged enemy and applies shared damage
+PASS No target: ball continues straight
+PASS ALL DIRECT INTERACTION AND TAG CHECKS COMPLETE
