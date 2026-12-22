@@ -65,7 +65,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Press E to push the crystal
+  m_text: Press E to push to interact
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 566c2a093711132499926768c20c677a, type: 2}
   m_sharedMaterial: {fileID: 4356886849374896249, guid: 566c2a093711132499926768c20c677a, type: 2}

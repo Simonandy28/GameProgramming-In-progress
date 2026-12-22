@@ -8,6 +8,8 @@ public class PlayerMovement : MonoBehaviour
 {
     [Header("Player Settings")]
     public float moveSpeed = 10f;
+    public float sprintSpeed = 16f;
+    public bool sprintForwardOnly = true;
     public float gravity = -9.81f;
     private float JumpHeight = 2.4f;
 
@@ -18,7 +20,11 @@ public class PlayerMovement : MonoBehaviour
 
     [Header("Animation")]
     public Animator animator;
+    public float animationDampTime = 0.1f;
 
+    private static readonly int SpeedHash = Animator.StringToHash("Speed");
+    private static readonly int MoveXHash = Animator.StringToHash("MoveX");
+    private static readonly int IsGroundedHash = Animator.StringToHash("IsGrounded");
 
     private InputSystem_Actions inputSystem;
     private Vector3 velocity;
@@ -26,8 +32,10 @@ public class PlayerMovement : MonoBehaviour
     private CharacterController controller;
     private bool isGrounded;
 
+    public bool IsSprinting { get; private set; }
+
     private void Awake()
-    {        
+    {
         inputSystem = new InputSystem_Actions();
         controller = GetComponent<CharacterController>();
 
@@ -47,8 +55,14 @@ public class PlayerMovement : MonoBehaviour
             velocity.y = -2f;
         }
 
-        move = inputSystem.Player.Move.ReadValue<Vector2>();
-        Vector3 moveDirection = transform.right * move.x + transform.forward * move.y;
+        move = Vector2.ClampMagnitude(inputSystem.Player.Move.ReadValue<Vector2>(), 1f);
+        bool sprintHeld = inputSystem.Player.Sprint.IsPressed();
+        bool hasMovement = move.sqrMagnitude > 0.01f;
+        bool canSprintInDirection = !sprintForwardOnly || move.y > 0.1f;
+        IsSprinting = sprintHeld && hasMovement && canSprintInDirection;
+
+        float currentSpeed = IsSprinting ? sprintSpeed : moveSpeed;
+        Vector3 moveDirection = (transform.right * move.x + transform.forward * move.y) * currentSpeed;
 
         if (inputSystem.Player.Jump.triggered && isGrounded)
         {
@@ -56,19 +70,17 @@ public class PlayerMovement : MonoBehaviour
         }
 
         velocity.y += gravity * Time.deltaTime;
-        moveDirection *= moveSpeed;
         moveDirection.y = velocity.y;
 
         controller.Move(moveDirection * Time.deltaTime);
-    
+
         if (animator == null) return;
 
-        float forwardSpeed = Mathf.Abs(move.y) > 0.01f ? move.y : move.magnitude;
-        animator.SetFloat("Speed", forwardSpeed, 0.1f, Time.deltaTime);
-        animator.SetBool("IsGrounded", isGrounded);
+        float animScale = IsSprinting ? 2f : 1f;
+        animator.SetFloat(MoveXHash, move.x * animScale, animationDampTime, Time.deltaTime);
+        animator.SetFloat(SpeedHash, move.y * animScale, animationDampTime, Time.deltaTime);
+        animator.SetBool(IsGroundedHash, isGrounded);
     }
-
-
 
     private void OnEnable()
     {
@@ -77,6 +89,12 @@ public class PlayerMovement : MonoBehaviour
 
     private void OnDisable()
     {
+        IsSprinting = false;
         inputSystem.Disable();
+
+        if (animator != null && animator.isActiveAndEnabled)
+        {
+            animator.SetFloat(MoveXHash, 0f);
+        }
     }
 }
