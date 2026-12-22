@@ -1,0 +1,7 @@
+Stylized Pirate Coin
+Author: DaveNiam (https://sketchfab.com/daveniam)
+Source: https://sketchfab.com/3d-models/stylized-pirate-coin-9135d081eaa74842a121fc3c81291aa3
+License: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+The original GLB is retained. Unity prefab configuration scales the model and adds rotation, bobbing and pickup behavior. The gameplay video uses this model.
