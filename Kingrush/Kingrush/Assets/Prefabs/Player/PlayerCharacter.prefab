@@ -206,43 +206,43 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 91863578000245631, guid: 019df69c9b13e46409c3490b3c31dfb8, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.104624435
+      value: -0.10462864
       objectReference: {fileID: 0}
     - target: {fileID: 91863578000245631, guid: 019df69c9b13e46409c3490b3c31dfb8, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.000000346452
+      value: -0.00000032782555
       objectReference: {fileID: 0}
     - target: {fileID: 91863578000245631, guid: 019df69c9b13e46409c3490b3c31dfb8, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.0000006482005
+      value: -0.0000011920929
       objectReference: {fileID: 0}
     - target: {fileID: 91863578000245631, guid: 019df69c9b13e46409c3490b3c31dfb8, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.7730938
+      value: 0.53852254
       objectReference: {fileID: 0}
     - target: {fileID: 91863578000245631, guid: 019df69c9b13e46409c3490b3c31dfb8, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.10358776
+      value: -0.45267534
       objectReference: {fileID: 0}
     - target: {fileID: 91863578000245631, guid: 019df69c9b13e46409c3490b3c31dfb8, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.12815706
+      value: 0.5692907
       objectReference: {fileID: 0}
     - target: {fileID: 91863578000245631, guid: 019df69c9b13e46409c3490b3c31dfb8, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.61251223
+      value: 0.42542526
       objectReference: {fileID: 0}
     - target: {fileID: 91863578000245631, guid: 019df69c9b13e46409c3490b3c31dfb8, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
-      value: -18.491
+      value: -76.393
       objectReference: {fileID: 0}
     - target: {fileID: 91863578000245631, guid: 019df69c9b13e46409c3490b3c31dfb8, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 4.309
+      value: 104.276
       objectReference: {fileID: 0}
     - target: {fileID: 91863578000245631, guid: 019df69c9b13e46409c3490b3c31dfb8, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 76.077
+      value: -14.073
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 019df69c9b13e46409c3490b3c31dfb8, type: 3}
       propertyPath: m_Name
@@ -296,6 +296,10 @@ PrefabInstance:
       propertyPath: m_Controller
       value: 
       objectReference: {fileID: 9100000, guid: cc3fdf7d75a68fb759eb3db3221bbad7, type: 2}
+    - target: {fileID: 5866666021909216657, guid: 019df69c9b13e46409c3490b3c31dfb8, type: 3}
+      propertyPath: m_WarningMessage
+      value: "\nBinding warning: Some generic clip(s) animate transforms that are already bound by a Humanoid avatar. These transforms can only be changed by Humanoid clips.\n\tTransform 'LeftArm'\n\tTransform 'LeftArm'\n\tFrom animation clip 'PlayerBlock2H'"
+      objectReference: {fileID: 0}
     - target: {fileID: 6972350279211900962, guid: 019df69c9b13e46409c3490b3c31dfb8, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.1372
@@ -854,6 +858,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   moveSpeed: 10
+  sprintSpeed: 16
+  sprintForwardOnly: 1
+  blockSpeedMultiplier: 0.6
   gravity: -9.81
   ground: {fileID: 4624565142916534538}
   groundMask:
@@ -861,6 +868,7 @@ MonoBehaviour:
     m_Bits: 0
   distanceToGround: 0.4
   animator: {fileID: 851718229297938207}
+  animationDampTime: 0.1
 --- !u!114 &3587741007677229767
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -874,6 +882,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   attackArea: {fileID: 3790444343580796843}
+  blockDamageReduction: 0.7
   animator: {fileID: 851718229297938207}
 --- !u!114 &5549744493419531308
 MonoBehaviour:

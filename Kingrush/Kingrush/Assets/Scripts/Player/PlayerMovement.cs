@@ -10,6 +10,8 @@ public class PlayerMovement : MonoBehaviour
     public float moveSpeed = 10f;
     public float sprintSpeed = 16f;
     public bool sprintForwardOnly = true;
+    [Range(0.1f, 1f)]
+    public float blockSpeedMultiplier = 0.6f;
     public float gravity = -9.81f;
     private float JumpHeight = 2.4f;
 
@@ -30,6 +32,7 @@ public class PlayerMovement : MonoBehaviour
     private Vector3 velocity;
     private Vector2 move;
     private CharacterController controller;
+    private PlayerAttack playerAttack;
     private bool isGrounded;
 
     public bool IsSprinting { get; private set; }
@@ -38,6 +41,7 @@ public class PlayerMovement : MonoBehaviour
     {
         inputSystem = new InputSystem_Actions();
         controller = GetComponent<CharacterController>();
+        playerAttack = GetComponent<PlayerAttack>();
 
         if (animator == null)
         {
@@ -56,12 +60,15 @@ public class PlayerMovement : MonoBehaviour
         }
 
         move = Vector2.ClampMagnitude(inputSystem.Player.Move.ReadValue<Vector2>(), 1f);
+        bool isBlocking = playerAttack != null && playerAttack.IsBlocking;
         bool sprintHeld = inputSystem.Player.Sprint.IsPressed();
         bool hasMovement = move.sqrMagnitude > 0.01f;
         bool canSprintInDirection = !sprintForwardOnly || move.y > 0.1f;
-        IsSprinting = sprintHeld && hasMovement && canSprintInDirection;
+        IsSprinting = !isBlocking && sprintHeld && hasMovement && canSprintInDirection;
 
-        float currentSpeed = IsSprinting ? sprintSpeed : moveSpeed;
+        float currentSpeed = IsSprinting
+            ? sprintSpeed
+            : (isBlocking ? moveSpeed * blockSpeedMultiplier : moveSpeed);
         Vector3 moveDirection = (transform.right * move.x + transform.forward * move.y) * currentSpeed;
 
         if (inputSystem.Player.Jump.triggered && isGrounded)
