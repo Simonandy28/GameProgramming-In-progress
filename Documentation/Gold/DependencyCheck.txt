@@ -1,5 +1,0 @@
-PASS All 29 non-built-in GUID references from GoldDemo and gold prefabs resolve.
-PASS References resolve to tracked project assets, new gold assets, or installed uGUI/Input System/URP package assets.
-PASS Every gold script, asset, prefab, scene and folder has its Unity .meta file.
-PASS Unity glTFast 6.22.0 is included in the package manifest and lockfile.
-See PrefabVerification.txt for saved-reference, preview-instantiation and Play smoke checks.

@@ -1,8 +1,0 @@
-{
-  "Assets\\Scripts\\Gold\\CoinPickup.cs": "86c189b2494eaec211b2e733262c3286f2718d5eddddcef3f13f8269eea5f363",
-  "Assets\\Scripts\\Gold\\DemoWaveSpawner.cs": "c34de4d6743b4fad642ff5b6f8e858f6ae5c7797214c20eb5a5bcaae57ff96f2",
-  "Assets\\Scripts\\Gold\\EnemyGoldReward.cs": "74214dc3679e28cbe84f52019245054f5dbfd900e1a5787a779fc11260d5b316",
-  "Assets\\Scripts\\Gold\\GoldSystem.cs": "67a3a5588089b5581a26a8a4fdc1ab25365a8be84af3479065ee0f5710eac83e",
-  "Assets\\Scripts\\Gold\\GoldUI.cs": "4463f7478f403a770b98ff8f18120458dd1b1a4b305fce9dfd711d69084a85b3",
-  "Assets\\Scripts\\Gold\\WaveGoldBonus.cs": "724dade3e4dbda950e5271e446446c877f9ac2a308c6caf153b75fdcf1700348"
-}
